@@ -5,13 +5,11 @@ using System;
 
 namespace BrainSystem.Input
 {
-    public enum StateValueType {Integer, Float, Boolean, String, Enum, FloatList, IntegerList}
-
     [Serializable]
     public class StateDefinition
     {
         public string stateName;
-        public StateValueType type;
+        public InputValueType type;
 
         // Used when type == Enum
         public List<string> enumValues = new();

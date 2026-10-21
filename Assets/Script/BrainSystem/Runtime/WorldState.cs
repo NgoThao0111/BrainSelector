@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using BrainSystem.Input;
-using System.Globalization;
-using System.Linq;
 
 namespace BrainSystem.Runtime
 {
@@ -80,94 +78,18 @@ namespace BrainSystem.Runtime
         
         private static object ParseDefault(StateDefinition field)
         {
-            switch (field.type)
-            {
-                case StateValueType.Integer:
-                    return int.Parse(field.defaultValue);
-
-                case StateValueType.Float:
-                    return float.Parse(
-                        field.defaultValue,
-                        CultureInfo.InvariantCulture);
-
-                case StateValueType.Boolean:
-                    return bool.Parse(field.defaultValue);
-
-                case StateValueType.String:
-                    return field.defaultValue;
-
-                case StateValueType.Enum:
-                    if (!field.enumValues.Contains(field.defaultValue))
-                        throw new InvalidOperationException(
-                            $"Invalid enum default for '{field.stateName}'");
-
-                    return field.defaultValue;
-
-                case StateValueType.FloatList:
-                    return ParseFloatList(field.defaultValue);
-
-                case StateValueType.IntegerList:
-                    return ParseIntegerList(field.defaultValue);
-
-                default:
-                    throw new NotSupportedException();
-            }
-        }
-
-        private static List<float> ParseFloatList(string text)
-        {
-            if (string.IsNullOrWhiteSpace(text))
-                return new List<float>();
-
-            return text.Split(',')
-                .Select(x => float.Parse(
-                    x.Trim(),
-                    CultureInfo.InvariantCulture))
-                .ToList();
-        }
-
-        private static List<int> ParseIntegerList(string text)
-        {
-            if (string.IsNullOrWhiteSpace(text))
-                return new List<int>();
-
-            return text.Split(',')
-                .Select(x => int.Parse(x.Trim()))
-                .ToList();
+            return SchemaValueParser.Parse(
+                field.defaultValue,
+                field.type,
+                field.enumValues);
         }
 
         private static bool IsValidType(StateDefinition field, object value)
         {
-            if (value == null)
-                return false;
-
-            switch (field.type)
-            {
-                case StateValueType.Integer:
-                    return value is int;
-
-                case StateValueType.Float:
-                    return value is float;
-
-                case StateValueType.Boolean:
-                    return value is bool;
-
-                case StateValueType.String:
-                    return value is string;
-
-                case StateValueType.Enum:
-                    return value is string enumValue
-                        && field.enumValues.Contains(enumValue);
-
-                case StateValueType.FloatList:
-                    return value is List<float>;
-
-                case StateValueType.IntegerList:
-                    return value is List<int>;
-
-                default:
-                    return false;
-            }
+            return SchemaValueParser.IsValidValue(
+                value,
+                field.type,
+                field.enumValues);
         }
     }
 }

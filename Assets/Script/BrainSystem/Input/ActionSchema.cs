@@ -2,16 +2,13 @@ using System.Collections.Generic;
 using UnityEngine;
 using System;
 
-
 namespace BrainSystem.Input
 {
-    public enum ActionParamType {Integer, Float, Boolean, String, Enum, FloatList, IntegerList}
-
     [Serializable]
     public class ActionParamDefinition
     {
         public string paramName;               // "targetSpeed"
-        public ActionParamType type;
+        public InputValueType type;
         public string[] enumValues;       // only for Enum: {"slow","normal","fast"}
         public bool hasRange;
         public float min, max;            // optional validation

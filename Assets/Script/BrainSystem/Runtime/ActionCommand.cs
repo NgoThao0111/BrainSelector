@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using BrainSystem.Input;
 
 namespace BrainSystem.Runtime
@@ -86,26 +85,22 @@ namespace BrainSystem.Runtime
 
         private static object ParseDefault(ActionParamDefinition parameter)
         {
-            switch (parameter.type)
+            object parsedValue = SchemaValueParser.Parse(
+                parameter.defaultValue,
+                parameter.type,
+                parameter.enumValues);
+
+            if (parsedValue is List<float> floatValues)
             {
-                case ActionParamType.Integer:
-                    return int.Parse(parameter.defaultValue, CultureInfo.InvariantCulture);
-                case ActionParamType.Float:
-                    return float.Parse(parameter.defaultValue, CultureInfo.InvariantCulture);
-                case ActionParamType.Boolean:
-                    return bool.Parse(parameter.defaultValue);
-                case ActionParamType.String:
-                    return parameter.defaultValue;
-                case ActionParamType.Enum:
-                    return parameter.defaultValue;
-                case ActionParamType.FloatList:
-                    return ParseFloatList(parameter.defaultValue);
-                case ActionParamType.IntegerList:
-                    return ParseIntegerList(parameter.defaultValue);
-                default:
-                    throw new NotSupportedException(
-                        $"Unsupported parameter type for '{parameter.paramName}'.");
+                foreach (float value in floatValues)
+                {
+                    if (float.IsNaN(value) || float.IsInfinity(value))
+                        throw new FormatException(
+                            "Float list values must be finite.");
+                }
             }
+
+            return parsedValue;
         }
 
         private static void ValidateValue(
@@ -116,37 +111,17 @@ namespace BrainSystem.Runtime
                 throw new ArgumentException(
                     $"Parameter '{parameter.paramName}' cannot be null.");
 
-            bool validType;
-            switch (parameter.type)
+            bool validType = SchemaValueParser.IsValidValue(
+                value,
+                parameter.type,
+                parameter.enumValues);
+
+            if (parameter.type == InputValueType.Float
+                && value is float finiteFloatValue
+                && (float.IsNaN(finiteFloatValue)
+                    || float.IsInfinity(finiteFloatValue)))
             {
-                case ActionParamType.Integer:
-                    validType = value is int;
-                    break;
-                case ActionParamType.Float:
-                    validType = value is float
-                        && !float.IsNaN((float)value)
-                        && !float.IsInfinity((float)value);
-                    break;
-                case ActionParamType.Boolean:
-                    validType = value is bool;
-                    break;
-                case ActionParamType.String:
-                    validType = value is string;
-                    break;
-                case ActionParamType.Enum:
-                    validType = value is string enumValue
-                        && parameter.enumValues != null
-                        && Array.IndexOf(parameter.enumValues, enumValue) >= 0;
-                    break;
-                case ActionParamType.FloatList:
-                    validType = value is List<float>;
-                    break;
-                case ActionParamType.IntegerList:
-                    validType = value is List<int>;
-                    break;
-                default:
-                    throw new NotSupportedException(
-                        $"Unsupported parameter type for '{parameter.paramName}'.");
+                validType = false;
             }
 
             if (!validType)
@@ -178,36 +153,6 @@ namespace BrainSystem.Runtime
             if (value is List<int> integerValues)
                 return new List<int>(integerValues);
             return value;
-        }
-
-        private static List<float> ParseFloatList(string value)
-        {
-            var result = new List<float>();
-            if (string.IsNullOrWhiteSpace(value))
-                return result;
-
-            foreach (string item in value.Split(','))
-            {
-                float parsed = float.Parse(
-                    item.Trim(), CultureInfo.InvariantCulture);
-                if (float.IsNaN(parsed) || float.IsInfinity(parsed))
-                    throw new FormatException("Float list values must be finite.");
-                result.Add(parsed);
-            }
-
-            return result;
-        }
-
-        private static List<int> ParseIntegerList(string value)
-        {
-            var result = new List<int>();
-            if (string.IsNullOrWhiteSpace(value))
-                return result;
-
-            foreach (string item in value.Split(','))
-                result.Add(int.Parse(item.Trim(), CultureInfo.InvariantCulture));
-
-            return result;
         }
     }
 }
