@@ -1,0 +1,20 @@
+LOW POLY CITY TRAFFIC PACK — LICENSE
+
+Copyright (c) 2026. All rights reserved.
+
+YOU MAY:
+ - Use these models in commercial and non-commercial projects (games, films,
+   renders, apps, VR/AR), with no limit on the number of projects or copies sold.
+ - Modify, retexture, recolour, rescale and combine the models with other assets.
+ - Include the models, in rendered or compiled form, inside your own product.
+
+YOU MAY NOT:
+ - Resell, sublicense, share or redistribute the source files (.blend, .fbx,
+   .obj, .glb) as-is or as part of another asset pack, model library, template,
+   NFT collection or training dataset.
+ - Claim authorship of the original models.
+
+No attribution required. No royalties. This license is granted to one person or
+one legal entity; team-wide use requires one copy per seat.
+
+THE SOFTWARE AND ASSETS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
