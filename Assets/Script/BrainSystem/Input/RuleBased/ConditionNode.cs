@@ -1,7 +1,7 @@
 using System;
 using BrainSystem.Runtime;
 
-namespace BrainSystem.Input
+namespace BrainSystem.Input.RuleBased
 {
     public enum ConditionOperator { Equal, NotEqual, LessThan, LessThanOrEqual, GreaterThan, GreaterThanOrEqual }
 

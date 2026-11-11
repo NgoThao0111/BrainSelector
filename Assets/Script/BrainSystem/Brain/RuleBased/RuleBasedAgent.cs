@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using BrainSystem.Input;
+using BrainSystem.Input.RuleBased;
 using UnityEngine;
 
-namespace BrainSystem.Runtime
+namespace BrainSystem.Runtime.RuleBased
 {
     [Serializable]
     public class BrainRule

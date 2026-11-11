@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using BrainSystem.Input;
 using BrainSystem.Runtime;
+using BrainSystem.Runtime.RuleBased;
 using UnityEditor;
 using UnityEngine;
 

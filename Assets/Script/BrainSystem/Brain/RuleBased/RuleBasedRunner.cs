@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
 using BrainSystem.Input;
+using BrainSystem.Input.RuleBased;
 
-namespace BrainSystem.Runtime
+namespace BrainSystem.Runtime.RuleBased
 {
     public sealed class RuleBasedRunner : IBrainRunner
     {
@@ -10,7 +11,7 @@ namespace BrainSystem.Runtime
         private readonly float interval;
         private readonly List<ConditionNode> conditions = new List<ConditionNode>();
         private readonly List<StateDefinition> definitions = new List<StateDefinition>();
-        private readonly List<System.Action> commands = new List<System.Action>();
+        private readonly List<Action> commands = new List<Action>();
         private float remaining;
         public int ActiveRuleIndex { get; private set; } = -1;
 
@@ -35,7 +36,7 @@ namespace BrainSystem.Runtime
                     condition.Validate(definition);
                     conditions.Add(condition);
                     definitions.Add(definition);
-                    commands.Add(context.Prepare(ActionCommand.FromSerialized(context.ActionSchema, rule.command)));
+                    commands.Add(context.Prepare(FromSerialized(context.ActionSchema, rule.command)));
                 }
                 catch (Exception error) { throw new InvalidOperationException($"Rule {i + 1}: {error.Message}", error); }
             }
@@ -55,6 +56,21 @@ namespace BrainSystem.Runtime
                 commands[i]();
                 break;
             }
+        }
+
+        private static ActionCommand FromSerialized(ActionSchema schema, ThenAction command)
+        {
+            if (command == null) throw new ArgumentNullException(nameof(command));
+            var definition = schema.FindActionByName(command.actionName);
+            var values = new Dictionary<string, object>();
+            foreach (var supplied in command.parameters)
+            {
+                var parameter = Array.Find(definition.parameters ?? Array.Empty<ActionParamDefinition>(),
+                    p => p != null && p.paramName == supplied.paramName);
+                if (parameter == null) throw new ArgumentException($"Unknown parameter '{supplied.paramName}'.");
+                values.Add(supplied.paramName, SchemaValueParser.Parse(supplied.value, parameter.type, parameter.enumValues));
+            }
+            return new ActionCommand(schema, command.actionName, values);
         }
     }
 }

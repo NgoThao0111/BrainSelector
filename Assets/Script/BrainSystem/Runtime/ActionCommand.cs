@@ -13,21 +13,6 @@ namespace BrainSystem.Runtime
 
         public string ActionName { get; }
 
-        public static ActionCommand FromSerialized(ActionSchema schema, ThenAction command)
-        {
-            if (command == null) throw new ArgumentNullException(nameof(command));
-            var definition = schema.FindActionByName(command.actionName);
-            var values = new Dictionary<string, object>();
-            foreach (var supplied in command.parameters)
-            {
-                var parameter = Array.Find(definition.parameters ?? Array.Empty<ActionParamDefinition>(),
-                    p => p != null && p.paramName == supplied.paramName);
-                if (parameter == null) throw new ArgumentException($"Unknown parameter '{supplied.paramName}'.");
-                values.Add(supplied.paramName, SchemaValueParser.Parse(supplied.value, parameter.type, parameter.enumValues));
-            }
-            return new ActionCommand(schema, command.actionName, values);
-        }
-
         public ActionCommand(ActionSchema schema, string actionName, IReadOnlyDictionary<string, object> paramValues)
         {
             if (schema == null)

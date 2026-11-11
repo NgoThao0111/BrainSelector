@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace BrainSystem.Input
+namespace BrainSystem.Input.RuleBased
 {
     [Serializable]
     public class ThenAction
