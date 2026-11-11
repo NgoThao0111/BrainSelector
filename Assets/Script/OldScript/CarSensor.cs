@@ -3,10 +3,10 @@ using BrainSystem.Runtime;
 using System;
 using System.Collections.Generic;
 
-[RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(Rigidbody))]
 public class CarSensor : MonoBehaviour, IAgentSensor
 {
-    private Rigidbody2D rb;
+    private Rigidbody rb;
     private float distanceToObstacle = float.MaxValue;
     private TrafficLight currentTrafficLight;
     private Road currentRoad;
@@ -28,10 +28,10 @@ public class CarSensor : MonoBehaviour, IAgentSensor
 
     private void Awake()
     {
-        rb = GetComponent<Rigidbody2D>();
+        rb = GetComponent<Rigidbody>();
     }
 
-    public void Sense(WorldState state)
+    public void Sense(AgentState state)
     {
         state.Set("speed", GetCarSpeed());
         state.Set("obstacleAhead", GetObstacleAhead());

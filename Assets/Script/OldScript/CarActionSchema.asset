@@ -13,40 +13,14 @@ MonoBehaviour:
   m_Name: CarActionSchema
   m_EditorClassIdentifier: Assembly-CSharp::BrainSystem.Input.ActionSchema
   fields:
-  - name: ChangeSpeed
+  - actionName: accelerate
     parameters:
-    - name: targetSpeed
+    - paramName: acceleration
       type: 1
-      enumValues: []
-      hasRange: 1
-      min: 0
-      max: 3.40282347e+38
-      defaultValue: 
-    - name: mode
-      type: 4
-      enumValues:
-      - slow
-      - normal
-      - fast
-      hasRange: 0
-      min: 0
-      max: 0
-      defaultValue: 
-  - name: ChangeLane
-    parameters:
-    - name: targetLane
-      type: 0
       enumValues: []
       hasRange: 0
       min: 0
       max: 0
       defaultValue: 
-  - name: Wait
-    parameters:
-    - name: second
-      type: 1
-      enumValues: []
-      hasRange: 1
-      min: 0
-      max: 3.40282347e+38
-      defaultValue: 
+  - actionName: stop
+    parameters: []

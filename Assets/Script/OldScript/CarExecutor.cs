@@ -4,10 +4,10 @@ using System.Collections.Generic;
 using BrainSystem.Runtime;
 using UnityEngine;
 
-[RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(Rigidbody))]
 public class CarExecutor : MonoBehaviour, IAgentExecutor
 {
-    private Rigidbody2D rb;
+    private Rigidbody rb;
     private Coroutine activeAction;
     private bool isExecuting;
 
@@ -24,7 +24,7 @@ public class CarExecutor : MonoBehaviour, IAgentExecutor
 
     private void Awake()
     {
-        rb = GetComponent<Rigidbody2D>();
+        rb = GetComponent<Rigidbody>();
     }
 
     private void OnDisable()
@@ -36,7 +36,7 @@ public class CarExecutor : MonoBehaviour, IAgentExecutor
         isExecuting = false;
     }
 
-    public void Execute(ActionCommand command, WorldState state)
+    public void Execute(ActionCommand command, AgentState state)
     {
         if (command == null)
             throw new ArgumentNullException(nameof(command));
@@ -116,7 +116,7 @@ public class CarExecutor : MonoBehaviour, IAgentExecutor
     private IEnumerator ChangeSpeed(
         float targetSpeed,
         float changeRate,
-        WorldState state)
+        AgentState state)
     {
         Vector2 direction = rb.linearVelocity.normalized;
         if (direction == Vector2.zero)
@@ -156,7 +156,7 @@ public class CarExecutor : MonoBehaviour, IAgentExecutor
         transform.position = targetPosition;
     }
 
-    private IEnumerator Wait(float seconds, WorldState state)
+    private IEnumerator Wait(float seconds, AgentState state)
     {
         float speed = rb.linearVelocity.magnitude;
         float elapsed = 0f;
@@ -205,7 +205,7 @@ public class CarExecutor : MonoBehaviour, IAgentExecutor
         return rate;
     }
 
-    private static void RequireSpeedState(WorldState state)
+    private static void RequireSpeedState(AgentState state)
     {
         if (!state.Contains("speed"))
             throw new ArgumentException(

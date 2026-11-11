@@ -13,34 +13,11 @@ MonoBehaviour:
   m_Name: CarStateSchema
   m_EditorClassIdentifier: Assembly-CSharp::BrainSystem.Input.StateSchema
   fields:
-  - fieldName: speed
+  - stateName: speed
     type: 1
-    enumValues: []
-    defaultValue: 0f
-  - fieldName: obstacleAhead
-    type: 2
-    enumValues: []
-    defaultValue: false
-  - fieldName: distanceToObstacle
-    type: 1
-    enumValues: []
-    defaultValue: 0f
-  - fieldName: trafficLight
-    type: 4
-    enumValues:
-    - none
-    - red
-    - green
-    defaultValue: none
-  - fieldName: currentLane
-    type: 0
     enumValues: []
     defaultValue: 0
-  - fieldName: availableLanes
-    type: 6
-    enumValues: []
-    defaultValue: 
-  - fieldName: distanceToDestination
+  - stateName: distanceToDestination
     type: 1
     enumValues: []
-    defaultValue: 10000000f
+    defaultValue: 10000000

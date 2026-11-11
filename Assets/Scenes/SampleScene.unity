@@ -537,6 +537,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5689907300288636429, guid: 73ba0e22ac16a1045aaacf1412cc38bb, type: 3}
   m_PrefabInstance: {fileID: 7151427752310845126}
   m_PrefabAsset: {fileID: 0}
+--- !u!4 &628142501 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 93d0b9d9d0cbdd94dae90a8e8f2aea59, type: 3}
+  m_PrefabInstance: {fileID: 939441225}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -592,7 +597,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 0}
+    m_TransformParent: {fileID: 1340636520}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 93d0b9d9d0cbdd94dae90a8e8f2aea59, type: 3}
       propertyPath: m_LocalPosition.x
@@ -612,11 +617,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 93d0b9d9d0cbdd94dae90a8e8f2aea59, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 93d0b9d9d0cbdd94dae90a8e8f2aea59, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 93d0b9d9d0cbdd94dae90a8e8f2aea59, type: 3}
       propertyPath: m_LocalRotation.z
@@ -636,7 +641,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 93d0b9d9d0cbdd94dae90a8e8f2aea59, type: 3}
       propertyPath: m_Name
-      value: Zebra
+      value: Destination
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -805,8 +810,14 @@ Transform:
   - {fileID: 984400482}
   - {fileID: 2108595887}
   - {fileID: 1568330488}
+  - {fileID: 628142501}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1559613730 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3359140953923838877, guid: 1d9ae1ba3e0179f45ae120d56c0e1d70, type: 3}
+  m_PrefabInstance: {fileID: 9108317848859354829}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1568330487
 GameObject:
   m_ObjectHideFlags: 0
@@ -822,7 +833,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1568330488
 Transform:
   m_ObjectHideFlags: 0
@@ -1039,7 +1050,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2108595887
 Transform:
   m_ObjectHideFlags: 0
@@ -1063,6 +1074,137 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2726296577657846055, guid: 1d9ae1ba3e0179f45ae120d56c0e1d70, type: 3}
   m_PrefabInstance: {fileID: 9108317848859354829}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2111063482
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1559613730}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f77df668375d7804c94e15d864116644, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BrainSystem.Runtime.RuleBasedAgent
+  checkInterval: 0.2
+  rules:
+  - condition:
+      stateName: speed
+      op: 3
+      comparingValue: 5
+    command:
+      actionName: accelerate
+      parameters:
+      - paramName: acceleration
+        value: 1
+  - condition:
+      stateName: speed
+      op: 5
+      comparingValue: 10
+    command:
+      actionName: accelerate
+      parameters:
+      - paramName: acceleration
+        value: -1
+  - condition:
+      stateName: distanceToDestination
+      op: 3
+      comparingValue: 3
+    command:
+      actionName: stop
+      parameters: []
+--- !u!114 &2111063483
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1559613730}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7697bc3b8d3d40d7a37fcd355f1ba302, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BrainSystem.Runtime.BrainAgent
+  agentName: Agent
+  sensor: {fileID: 2111063485}
+  stateSchema: {fileID: 11400000, guid: 4b59c0744e46a474e8aa27ba03e9d1ac, type: 2}
+  stateBindings:
+  - name: speed
+    methodName: GetSpeed
+  - name: obstacleAhead
+    methodName: 
+  - name: distanceToObstacle
+    methodName: 
+  - name: trafficLight
+    methodName: 
+  - name: currentLane
+    methodName: 
+  - name: availableLanes
+    methodName: 
+  - name: distanceToDestination
+    methodName: GetDistanceToDestination
+  executor: {fileID: 2111063484}
+  actionSchema: {fileID: 11400000, guid: f11666e8126082448af748394efc945f, type: 2}
+  actionBindings:
+  - name: ChangeSpeed
+    methodName: 
+  - name: ChangeLane
+    methodName: 
+  - name: Wait
+    methodName: 
+  - name: A
+    methodName: 
+  - name: Ac
+    methodName: 
+  - name: Acc
+    methodName: 
+  - name: Acce
+    methodName: 
+  - name: Accel
+    methodName: 
+  - name: Accele
+    methodName: 
+  - name: Acceler
+    methodName: 
+  - name: Accelera
+    methodName: 
+  - name: Accelerat
+    methodName: 
+  - name: Accelerate
+    methodName: 
+  - name: ccelerate
+    methodName: 
+  - name: accelerate
+    methodName: Accelerate
+  - name: stop
+    methodName: Stop
+  brain: {fileID: 2111063482}
+--- !u!114 &2111063484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1559613730}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b514bad55bf48489ad1bc53d95b4ff6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BrainSystem.Demo.DemoAgentExecutor
+  initialSpeed: 0
+--- !u!114 &2111063485
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1559613730}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 262e9ce901664b8094e72a3d19a8ec6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BrainSystem.Demo.DemoAgentSensor
+  destination: {fileID: 628142501}
 --- !u!1001 &1546134834812370438
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1299,10 +1441,34 @@ PrefabInstance:
       propertyPath: m_Name
       value: Agent
       objectReference: {fileID: 0}
+    - target: {fileID: 5724463896027729886, guid: 1d9ae1ba3e0179f45ae120d56c0e1d70, type: 3}
+      propertyPath: m_UseGravity
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5724463896027729886, guid: 1d9ae1ba3e0179f45ae120d56c0e1d70, type: 3}
+      propertyPath: m_IsKinematic
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5724463896027729886, guid: 1d9ae1ba3e0179f45ae120d56c0e1d70, type: 3}
+      propertyPath: m_AngularDamping
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3359140953923838877, guid: 1d9ae1ba3e0179f45ae120d56c0e1d70, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2111063485}
+    - targetCorrespondingSourceObject: {fileID: 3359140953923838877, guid: 1d9ae1ba3e0179f45ae120d56c0e1d70, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2111063484}
+    - targetCorrespondingSourceObject: {fileID: 3359140953923838877, guid: 1d9ae1ba3e0179f45ae120d56c0e1d70, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2111063483}
+    - targetCorrespondingSourceObject: {fileID: 3359140953923838877, guid: 1d9ae1ba3e0179f45ae120d56c0e1d70, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2111063482}
   m_SourcePrefab: {fileID: 100100000, guid: 1d9ae1ba3e0179f45ae120d56c0e1d70, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
@@ -1313,4 +1479,3 @@ SceneRoots:
   - {fileID: 832575519}
   - {fileID: 1340636520}
   - {fileID: 9108317848859354829}
-  - {fileID: 939441225}

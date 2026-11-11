@@ -70,7 +70,8 @@ namespace BrainSystem.Input
                             value,
                             NumberStyles.Float | NumberStyles.AllowThousands,
                             CultureInfo.InvariantCulture,
-                            out float floatingPoint))
+                            out float floatingPoint)
+                        && !float.IsNaN(floatingPoint) && !float.IsInfinity(floatingPoint))
                     {
                         parsedValue = floatingPoint;
                         return true;
@@ -132,7 +133,7 @@ namespace BrainSystem.Input
                 case InputValueType.Integer:
                     return value is int;
                 case InputValueType.Float:
-                    return value is float;
+                    return value is float number && !float.IsNaN(number) && !float.IsInfinity(number);
                 case InputValueType.Boolean:
                     return value is bool;
                 case InputValueType.String:
@@ -141,7 +142,10 @@ namespace BrainSystem.Input
                     return value is string enumValue
                         && Contains(enumValues, enumValue);
                 case InputValueType.FloatList:
-                    return value is List<float>;
+                    if (!(value is List<float> floats)) return false;
+                    foreach (float item in floats)
+                        if (float.IsNaN(item) || float.IsInfinity(item)) return false;
+                    return true;
                 case InputValueType.IntegerList:
                     return value is List<int>;
                 default:
@@ -180,7 +184,7 @@ namespace BrainSystem.Input
                         item.Trim(),
                         NumberStyles.Float | NumberStyles.AllowThousands,
                         CultureInfo.InvariantCulture,
-                        out float parsed))
+                        out float parsed) || float.IsNaN(parsed) || float.IsInfinity(parsed))
                 {
                     result = null;
                     return false;

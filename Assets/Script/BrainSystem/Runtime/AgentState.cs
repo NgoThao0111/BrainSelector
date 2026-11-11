@@ -4,12 +4,12 @@ using BrainSystem.Input;
 
 namespace BrainSystem.Runtime
 {
-    public class WorldState
+    public class AgentState
     {
         private readonly StateSchema schema;
         private readonly Dictionary<string, object> values = new();
 
-        public WorldState(StateSchema schema)
+        public AgentState(StateSchema schema)
         {
             this.schema = schema;
 
