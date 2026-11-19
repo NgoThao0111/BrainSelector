@@ -17,20 +17,21 @@ namespace BrainSystem.Runtime
         public ActionSchema actionSchema;
         public List<MethodBinding> actionBindings = new List<MethodBinding>();
         public BrainBehaviour brain;
+        public List<BrainBehaviour> brains = new List<BrainBehaviour>();
+        public BrainSelectorSettings selector = new BrainSelectorSettings();
+        [SerializeField, HideInInspector] private bool brainListInitialized;
 
-        private IBrainRunner runner;
+        private BrainSelectorRunner runner;
         private BrainContext context;
         public AgentState State => context?.State;
-        public IBrainRunner Runner => runner;
+        public IBrainRunner Runner => runner?.ActiveRunner;
+        public BrainBehaviour ActiveBrain => runner?.ActiveBrain;
+        public float BrainHoldRemaining => runner?.HoldRemaining ?? 0f;
 
         // Constructing a runner validates configuration without invoking sensor/executor methods.
         public IBrainRunner CreateRunner(BrainContext executionContext)
         {
-            if (brain == null) throw new InvalidOperationException("Select a brain component.");
-            if (brain.gameObject != gameObject)
-                throw new InvalidOperationException("The selected brain must be on this agent's GameObject.");
-            return brain.CreateRunner(executionContext)
-                ?? throw new InvalidOperationException("The selected brain returned no runner.");
+            return new BrainSelectorRunner(this, executionContext);
         }
 
         public void ValidateConfiguration() => CreateRunner(new BrainContext(this));
@@ -40,7 +41,7 @@ namespace BrainSystem.Runtime
             try
             {
                 context = new BrainContext(this);
-                runner = CreateRunner(context);
+                runner = (BrainSelectorRunner)CreateRunner(context);
             }
             catch (Exception error) { Fail(error); }
         }
@@ -54,6 +55,14 @@ namespace BrainSystem.Runtime
             runner = null;
             context = null;
         }
+        private void OnValidate()
+        {
+            // Migrate the former single brain reference into the new list.
+            if (brainListInitialized) return;
+            if (brain != null && brains.Count == 0) brains.Add(brain);
+            brainListInitialized = true;
+        }
+
         private void Fail(Exception error)
         {
             Debug.LogError($"Brain '{agentName}': {error}", this);

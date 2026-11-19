@@ -18,13 +18,14 @@ namespace BrainSystem.Editor
             serializedObject.Update();
             using (new EditorGUI.DisabledScope(Application.isPlaying))
             {
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("brainName"));
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("checkInterval"));
                 EditorGUILayout.HelpBox("Each check refreshes all states, then executes the LAST matching rule once. No match: no new command. Reorder rules to change priority. Values use a decimal point; lists use commas.", MessageType.Info);
                 if (host == null) EditorGUILayout.HelpBox("Add BrainAgent to this GameObject to configure schemas and bindings.", MessageType.Warning);
                 Rules(host?.stateSchema, host?.actionSchema);
             }
             serializedObject.ApplyModifiedProperties();
-            if (Application.isPlaying && host != null && host.brain == settings && host.Runner is RuleBasedRunner runner)
+            if (Application.isPlaying && host != null && host.ActiveBrain == settings && host.Runner is RuleBasedRunner runner)
             {
                 EditorGUILayout.LabelField("Matching rule", runner.ActiveRuleIndex < 0 ? "None" : (runner.ActiveRuleIndex + 1).ToString());
                 Repaint();

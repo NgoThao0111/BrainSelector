@@ -6,6 +6,7 @@ namespace BrainSystem.Runtime
     // The host does not enumerate or switch over concrete brain implementations.
     public abstract class BrainBehaviour : MonoBehaviour
     {
+        public string brainName = "Brain";
         public abstract IBrainRunner CreateRunner(BrainContext context);
     }
 

@@ -181,6 +181,257 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5689907300288636429, guid: 73ba0e22ac16a1045aaacf1412cc38bb, type: 3}
   m_PrefabInstance: {fileID: 198284000}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &213404220
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 213404225}
+  - component: {fileID: 213404224}
+  - component: {fileID: 213404223}
+  - component: {fileID: 213404222}
+  - component: {fileID: 213404221}
+  - component: {fileID: 213404229}
+  - component: {fileID: 213404228}
+  - component: {fileID: 213404227}
+  - component: {fileID: 213404226}
+  m_Layer: 3
+  m_Name: Person
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!54 &213404221
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 213404220}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 0
+  m_Interpolate: 0
+  m_Constraints: 0
+  m_CollisionDetection: 0
+--- !u!65 &213404222
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 213404220}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!23 &213404223
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 213404220}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: ca2a4a6e1b12a0442865310c7e4c3626, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &213404224
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 213404220}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &213404225
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 213404220}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
+  m_LocalPosition: {x: 7.7, y: 0.007, z: 5.13}
+  m_LocalScale: {x: 0.25, y: 1, z: 0.25}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 657655758}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
+--- !u!114 &213404226
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 213404220}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f77df668375d7804c94e15d864116644, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BrainSystem.Runtime.RuleBased.RuleBasedAgent
+  brainName: Rule Based Agent 1
+  checkInterval: 2
+  rules:
+  - condition:
+      stateName: speed
+      op: 3
+      comparingValue: 2
+    command:
+      actionName: accelerate
+      parameters:
+      - paramName: acceleration
+        value: 0.5
+  - condition:
+      stateName: speed
+      op: 5
+      comparingValue: 3
+    command:
+      actionName: accelerate
+      parameters:
+      - paramName: acceleration
+        value: -0.5
+  - condition:
+      stateName: distanceToDestination
+      op: 3
+      comparingValue: 3
+    command:
+      actionName: stop
+      parameters: []
+--- !u!114 &213404227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 213404220}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7697bc3b8d3d40d7a37fcd355f1ba302, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BrainSystem.Runtime.BrainAgent
+  agentName: Agent
+  sensor: {fileID: 213404229}
+  stateSchema: {fileID: 11400000, guid: 7cdb27e97cf49654fa149761b02a95b0, type: 2}
+  stateBindings:
+  - name: speed
+    methodName: GetSpeed
+  - name: distanceToDestination
+    methodName: GetDistanceToDestination
+  executor: {fileID: 213404228}
+  actionSchema: {fileID: 11400000, guid: 6445d649d2ac12449b999e55408efb00, type: 2}
+  actionBindings:
+  - name: accelerate
+    methodName: Accelerate
+  - name: stop
+    methodName: Stop
+  brain: {fileID: 213404226}
+  brains:
+  - {fileID: 213404226}
+  selector:
+    mode: 0
+    rules: []
+  brainListInitialized: 1
+--- !u!114 &213404228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 213404220}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b514bad55bf48489ad1bc53d95b4ff6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BrainSystem.Demo.DemoAgentExecutor
+  initialSpeed: 0
+--- !u!114 &213404229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 213404220}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 262e9ce901664b8094e72a3d19a8ec6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BrainSystem.Demo.DemoAgentSensor
+  destination: {fileID: 657655758}
+  sensorRange: 30
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  raycastOriginDistance: 2
+  obstacleDistance: 2
 --- !u!1001 &244827000
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -542,6 +793,37 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 93d0b9d9d0cbdd94dae90a8e8f2aea59, type: 3}
   m_PrefabInstance: {fileID: 939441225}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &657655757
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 657655758}
+  m_Layer: 0
+  m_Name: Dest
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &657655758
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 657655757}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -39.9}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 213404225}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &832575517
 GameObject:
   m_ObjectHideFlags: 0
@@ -1076,14 +1358,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7697bc3b8d3d40d7a37fcd355f1ba302, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BrainSystem.Runtime.BrainAgent
-  agentName: Agent
+  agentName: CarAgent
   sensor: {fileID: 2111063485}
   stateSchema: {fileID: 11400000, guid: 4b59c0744e46a474e8aa27ba03e9d1ac, type: 2}
   stateBindings:
   - name: speed
     methodName: GetSpeed
   - name: obstacleAhead
-    methodName: 
+    methodName: GetObstacleAhead
   - name: distanceToObstacle
     methodName: 
   - name: trafficLight
@@ -1094,6 +1376,64 @@ MonoBehaviour:
     methodName: 
   - name: distanceToDestination
     methodName: GetDistanceToDestination
+  - name: d
+    methodName: 
+  - name: df
+    methodName: 
+  - name: dfd
+    methodName: 
+  - name: "df\u0111"
+    methodName: 
+  - name: D
+    methodName: 
+  - name: i
+    methodName: 
+  - name: "\xED"
+    methodName: 
+  - name: is
+    methodName: 
+  - name: isO
+    methodName: 
+  - name: isOb
+    methodName: 
+  - name: isObj
+    methodName: 
+  - name: isObjs
+    methodName: 
+  - name: isObs
+    methodName: 
+  - name: isObst
+    methodName: 
+  - name: ObstacleAhead
+    methodName: 
+  - name: o
+    methodName: 
+  - name: ob
+    methodName: 
+  - name: obs
+    methodName: 
+  - name: obst
+    methodName: 
+  - name: obsta
+    methodName: 
+  - name: obstac
+    methodName: 
+  - name: obstacl
+    methodName: 
+  - name: obstacle
+    methodName: 
+  - name: obstacleA
+    methodName: 
+  - name: obstacleAh
+    methodName: 
+  - name: obstacleAhd
+    methodName: 
+  - name: obstacleAhde
+    methodName: 
+  - name: obstacleAhe
+    methodName: 
+  - name: obstacleAhea
+    methodName: 
   executor: {fileID: 2111063484}
   actionSchema: {fileID: 11400000, guid: f11666e8126082448af748394efc945f, type: 2}
   actionBindings:
@@ -1130,6 +1470,18 @@ MonoBehaviour:
   - name: stop
     methodName: Stop
   brain: {fileID: 6607623539295264747}
+  brains:
+  - {fileID: 6607623539295264747}
+  selector:
+    mode: 1
+    rules:
+    - condition:
+        stateName: speed
+        op: 0
+        comparingValue: 
+      brain: {fileID: 0}
+      duration: 1
+  brainListInitialized: 1
 --- !u!114 &2111063484
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1156,6 +1508,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BrainSystem.Demo.DemoAgentSensor
   destination: {fileID: 628142501}
+  sensorRange: 30
+  obstacleLayer:
+    serializedVersion: 2
+    m_Bits: 8
+  raycastOriginDistance: 2
+  obstacleDistance: 2
 --- !u!65 &384894308067840504
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1175,8 +1533,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.7, y: 0.5, z: 1.4}
-  m_Center: {x: 0, y: -0.25, z: 0}
+  m_Size: {x: 0.6957311, y: 0, z: 1.9378777}
+  m_Center: {x: -0.010672152, y: 0, z: 0.012806535}
 --- !u!1001 &1546134834812370438
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1479,8 +1837,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f77df668375d7804c94e15d864116644, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BrainSystem.Runtime.RuleBased.RuleBasedAgent
+  brainName: Brain
   checkInterval: 0.2
-  rules: []
+  rules:
+  - condition:
+      stateName: speed
+      op: 3
+      comparingValue: 5
+    command:
+      actionName: accelerate
+      parameters:
+      - paramName: acceleration
+        value: 0.5
+  - condition:
+      stateName: speed
+      op: 5
+      comparingValue: 10
+    command:
+      actionName: accelerate
+      parameters:
+      - paramName: acceleration
+        value: -0.5
+  - condition:
+      stateName: distanceToDestination
+      op: 3
+      comparingValue: 3
+    command:
+      actionName: stop
+      parameters: []
 --- !u!1001 &7151427752310845126
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1578,3 +1962,4 @@ SceneRoots:
   - {fileID: 832575519}
   - {fileID: 1340636520}
   - {fileID: 6607623539295264746}
+  - {fileID: 213404225}

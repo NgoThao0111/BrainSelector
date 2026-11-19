@@ -12,7 +12,6 @@ namespace BrainSystem.Runtime.RuleBased
         public ThenAction command = new ThenAction();
     }
 
-    [DisallowMultipleComponent]
     [RequireComponent(typeof(BrainAgent))]
     [AddComponentMenu("AI/Brains/Rule Based Agent")]
     public sealed class RuleBasedAgent : BrainBehaviour
