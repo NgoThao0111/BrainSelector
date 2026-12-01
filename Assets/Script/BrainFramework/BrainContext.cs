@@ -28,7 +28,7 @@ namespace BrainFrameWork
                 throw new ArgumentNullException(nameof(query));
 
             T value = snapshot.Read(query);
-            Debug.Log($"[BrainContext] Read query '{query.Id}' from snapshot '{SnapshotId}' with value: {value}");
+            //Debug.Log($"[BrainContext] Read query '{query.Id}' from snapshot '{SnapshotId}' with value: {value}");
             reads.Add(query.Id);
             return value;
         }
@@ -42,7 +42,7 @@ namespace BrainFrameWork
         // Hàm đóng ngữ cảnh, không cho phép đọc dữ liệu từ snapshot nữa
         public void Close()
         {
-            Debug.Log($"[BrainContext] {SnapshotId} closed");
+            //Debug.Log($"[BrainContext] {SnapshotId} closed");
             closed = true;
         }
     }

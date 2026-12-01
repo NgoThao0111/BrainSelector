@@ -106,7 +106,7 @@ namespace BrainFrameWork
                 {
                     // Nếu không có selector, chọn brain đầu tiên trong danh sách brainIds
                     selectedId = selector == null ? brainIds[0] : selector(selectorObservation, registeredIds);
-                    Debug.Log($"[BrainScope] Step {currentStep} in scope '{Id}' selected brain '{selectedId}' using selector with observation: {selectorObservation}");
+                    //Debug.Log($"[BrainScope] Step {currentStep} in scope '{Id}' selected brain '{selectedId}' using selector with observation: {selectorObservation}");
                 }
                 finally
                 {
@@ -134,7 +134,7 @@ namespace BrainFrameWork
                 try
                 {
                     result = evaluate(brainObservation);
-                    Debug.Log($"[BrainScope] Step {currentStep} in scope '{Id}' evaluated brain '{selectedId}' with result: {result} using observation: {brainObservation}");
+                    //Debug.Log($"[BrainScope] Step {currentStep} in scope '{Id}' evaluated brain '{selectedId}' with result: {result} using observation: {brainObservation}");
                 }
                 finally
                 {
