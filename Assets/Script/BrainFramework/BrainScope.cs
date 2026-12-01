@@ -9,8 +9,8 @@ namespace BrainFrameWork
     {
         
         // Danh sách các brain
-        private Dictionary<string, Brain<TObservation, TResult>> brains =
-            new Dictionary<string, Brain<TObservation, TResult>>(StringComparer.Ordinal);
+        private readonly Dictionary<string, Func<TObservation, TResult>> brains =
+            new Dictionary<string, Func<TObservation, TResult>>(StringComparer.Ordinal);
         private List<string> brainIds = new List<string>();
 
         // Danh sách các brain mà selector được chọn
@@ -38,14 +38,26 @@ namespace BrainFrameWork
         {
             EnsureIdle();
 
-            var brain = new Brain<TObservation, TResult>(brainId, evaluate);
+            if (string.IsNullOrWhiteSpace(brainId))
+                throw new ArgumentException("A brain ID is required.", nameof(brainId));
 
-            if (brains.ContainsKey(brain.Id))
+            if (evaluate == null)
+                throw new ArgumentNullException(nameof(evaluate));
+
+            if (brains.ContainsKey(brainId))
                 throw new InvalidOperationException(
-                    $"Brain '{brain.Id}' is already registered in scope '{Id}'.");
+                    $"Brain '{brainId}' is already registered in scope '{Id}'.");
 
-            brains.Add(brain.Id, brain);
-            brainIds.Add(brain.Id);
+            brains.Add(brainId, evaluate);
+            brainIds.Add(brainId);
+        }
+
+        public void RegisterBrain(Brain<TObservation, TResult> brain)
+        {
+            if (brain == null)
+                throw new ArgumentNullException(nameof(brain));
+
+            RegisterBrain(brain.Id, brain.Evaluate);
         }
 
         // Đăng kí hàm chọn brain từ dữ liệu đầu vào của brain
@@ -114,14 +126,14 @@ namespace BrainFrameWork
                 }
 
                 // Nếu selector chọn brain không có trong danh sách brainIds thì lỗi
-                if (!brains.TryGetValue(selectedId, out var brain))
+                if (!brains.TryGetValue(selectedId, out var evaluate))
                     throw new InvalidOperationException(
                         $"Selector chose unregistered brain '{selectedId}' in scope '{Id}'.");
 
                 TResult result;
                 try
                 {
-                    result = brain.Evaluate(brainObservation);
+                    result = evaluate(brainObservation);
                     Debug.Log($"[BrainScope] Step {currentStep} in scope '{Id}' evaluated brain '{selectedId}' with result: {result} using observation: {brainObservation}");
                 }
                 finally
@@ -147,6 +159,65 @@ namespace BrainFrameWork
         }
     }
 
+    [Serializable]
+    public abstract class BrainScope
+    {
+        [SerializeField] private string scopeId;
+
+        [SerializeReference]
+        private Brain[] brains = Array.Empty<Brain>();
+
+        [SerializeReference]
+        private BrainSelector selector;
+
+        public string Id => scopeId;
+
+        protected IReadOnlyList<Brain> Brains => brains;
+        protected BrainSelector Selector => selector;
+
+        internal abstract void RegisterWith(BrainRuntime runtime);
+    }
+
+    [Serializable]
+    public abstract class ConfiguredBrainScope<TObservation, TResult> : BrainScope
+    {
+        internal sealed override void RegisterWith(BrainRuntime runtime)
+        {
+            if (Brains.Count == 0)
+                throw new InvalidOperationException(
+                    $"Scope '{Id}' needs at least one brain.");
+
+            var typedBrains = new Brain<TObservation, TResult>[Brains.Count];
+
+            for (int i = 0; i < Brains.Count; i++)
+            {
+                if (!(Brains[i] is Brain<TObservation, TResult> brain))
+                    throw new InvalidOperationException(
+                        $"Brain at index {i} in scope '{Id}' is missing " +
+                        "or has incompatible observation or result types.");
+
+                typedBrains[i] = brain;
+            }
+
+            var typedSelector = Selector as BrainSelector<TObservation>;
+
+            if (Selector != null && typedSelector == null)
+                throw new InvalidOperationException(
+                    $"Selector in scope '{Id}' has an incompatible observation type.");
+
+            if (typedSelector == null && typedBrains.Length > 1)
+                throw new InvalidOperationException(
+                    $"Scope '{Id}' needs a selector because it has multiple brains.");
+
+            var scope = runtime.CreateScope<TObservation, TResult>(Id);
+
+            foreach (var brain in typedBrains)
+                scope.RegisterBrain(brain);
+
+            if (typedSelector != null)
+                scope.RegisterSelector(typedSelector.Select);
+        }
+    }
     
     // Lớp bổ sung hàm StepSnapshot cho BrainScope
     // Dùng khi muốn TObservation là BrainContext, để scope lấy thông tin từ snapshot (snapshotId và các truy vấn đã đọc) mỗi bước và có thông tin snapshot trong report.
