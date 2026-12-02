@@ -2,12 +2,14 @@ using System;
 using BrainFrameWork;
 using UnityEngine;
 
-namespace LevelK
+namespace Traffic.LevelK
 {
     public struct TrafficCommand
     {
         public Vector3 Position;
         public Vector3 Forward;
+        public TrafficRoute Route;
+        public int Waypoint;
     }
 
     [Serializable]

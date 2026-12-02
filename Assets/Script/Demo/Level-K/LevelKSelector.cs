@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using BrainFrameWork;
 using UnityEngine;
 
-namespace LevelK
+namespace Traffic.LevelK
 {
     [Serializable]
     public sealed class LevelKSelector : BrainSelector<BrainContext>

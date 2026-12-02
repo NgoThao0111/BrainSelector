@@ -2,7 +2,7 @@ using System;
 using BrainFrameWork;
 using UnityEngine;
 
-namespace LevelK
+namespace Traffic
 {
     public readonly struct TrafficMotion
     {
@@ -25,20 +25,23 @@ namespace LevelK
     {
         public static readonly WorldQuery<float> LevelSample = new("traffic.level-sample");
         public static readonly WorldQuery<TrafficMotion> Motion = new("traffic.motion");
+        public static readonly WorldQuery<TrafficNavigation> Navigation = new("traffic.navigation");
     }
 
     public class TrafficSnapshot : IWorldSnapshot
     {
         private readonly float levelSample;
         private readonly TrafficMotion motion;
+        private readonly TrafficNavigation navigation;
 
         public string Id { get; }
 
-        public TrafficSnapshot(string id, float levelSample, TrafficMotion motion)
+        public TrafficSnapshot(string id, float levelSample, TrafficMotion motion, TrafficNavigation navigation)
         {
             Id = id;
             this.levelSample = levelSample;
             this.motion = motion;
+            this.navigation = navigation;
         }
 
         public T Read<T>(WorldQuery<T> query)
@@ -48,6 +51,9 @@ namespace LevelK
 
             if (ReferenceEquals(query, TrafficQueries.Motion))
                 return (T)(object)motion;
+
+            if (ReferenceEquals(query, TrafficQueries.Navigation))
+                return (T)(object)navigation;
 
             throw new ArgumentException($"Unknown traffic query '{query.Id}'.", nameof(query));
         }

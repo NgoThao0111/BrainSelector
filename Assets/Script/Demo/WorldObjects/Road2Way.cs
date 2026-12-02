@@ -14,4 +14,9 @@ public sealed class Road2Way : MonoBehaviour
         entry = box.transform.TransformPoint(box.center - halfLength);
         exit = box.transform.TransformPoint(box.center + halfLength);
     }
+
+    public BoxCollider GetLaneBox(Direction direction)
+    {
+        return direction == Direction.A ? laneA : laneB;
+    }
 }
