@@ -120,10 +120,8 @@ namespace Traffic
             Vector2 change = to - from;
             foreach (TrafficBlock block in state.Blocks)
             {
-                if (block.MaxSpeed > 0f && !checkVehicles)
-                    continue;
-
-                float padding = state.Radius + block.MaxSpeed * elapsed;
+                // L0 treats every captured block as a stationary obstacle.
+                float padding = state.Radius;
                 float low = 0f;
                 float high = 1f;
                 if (Clip(from.x, change.x, block.Area.xMin - padding,

@@ -48,6 +48,7 @@ namespace Traffic.LevelK
 
             command.Position = state.ToWorld(next);
             Vector3 movement = command.Position - state.ToWorld(state.Position);
+            Debug.Log("Next movement: " + movement);
             if (movement.sqrMagnitude > 0.000001f)
                 command.Forward = movement.normalized;
             if (next == target)
