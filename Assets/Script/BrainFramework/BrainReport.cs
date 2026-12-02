@@ -42,7 +42,7 @@ namespace BrainFrameWork
             KnowledgeVersion = knowledgeVersion;
             SelectorReads = selectorReads;
             BrainReads = brainReads;
-            Debug.Log($"[BrainReport] Created report for scope '{ScopeId}', step {StepNumber}, brain '{BrainId}', hasResult: {HasResult}, result: {Result}, snapshotId: {SnapshotId}, knowledgeVersion: {KnowledgeVersion}, selectorReads: [{string.Join(", ", SelectorReads)}], brainReads: [{string.Join(", ", BrainReads)}]");
+            //Debug.Log($"[BrainReport] Created report for scope '{ScopeId}', step {StepNumber}, brain '{BrainId}', hasResult: {HasResult}, result: {Result}, snapshotId: {SnapshotId}, knowledgeVersion: {KnowledgeVersion}, selectorReads: [{string.Join(", ", SelectorReads)}], brainReads: [{string.Join(", ", BrainReads)}]");
         }
     }
 }

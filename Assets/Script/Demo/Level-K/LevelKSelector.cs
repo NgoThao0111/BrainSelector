@@ -22,7 +22,8 @@ namespace Traffic.LevelK
                 return brainIds[index];
             }
 
-            string requested = mode.ToString();
+            // Older scenes serialized the removed level as 5.
+            string requested = (int)mode == 5 ? nameof(LevelMode.L3) : mode.ToString();
             foreach (string id in brainIds)
             {
                 if (id == requested)

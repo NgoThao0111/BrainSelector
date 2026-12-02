@@ -29,7 +29,34 @@ namespace Traffic
                     return local;
             }
 
-            return Search(state, state.Road, rowSpacing, columnSpacing);
+            TrafficRoute bypass = Search(state, state.Road, rowSpacing, columnSpacing);
+            return bypass ?? ApproachVisibleObstacle(state);
+        }
+
+        private static TrafficRoute ApproachVisibleObstacle(TrafficNavigation state)
+        {
+            Vector2 from = state.Position;
+            if (!FitsLane(state.OriginalLane, from.x, state.Radius))
+                return null;
+
+            float near = from.y;
+            float far = Mathf.Min(state.OriginalLane.yMax, state.ObservedArea.yMax - state.Radius);
+            if (far <= near)
+                return null;
+
+            // Leave room for a future lane change if the obstacle has no visible exit yet.
+            for (int i = 0; i < 12; i++)
+            {
+                float middle = (near + far) * 0.5f;
+                if (IsClear(state, state.OriginalLane, from, new Vector2(from.x, middle), 0f, false))
+                    near = middle;
+                else
+                    far = middle;
+            }
+
+            float stopY = near - (state.Road.width + state.Radius);
+            return stopY > from.y + 0.01f
+                ? new TrafficRoute(new List<Vector2> { new Vector2(from.x, stopY) }) : null;
         }
 
         private static TrafficRoute Search(TrafficNavigation state, Rect area,
@@ -37,7 +64,8 @@ namespace Traffic
         {
             float minX = area.xMin + state.Radius;
             float maxX = area.xMax - state.Radius;
-            float distance = state.OriginalLane.yMax - state.Position.y;
+            float goalY = Mathf.Min(state.OriginalLane.yMax, state.ObservedArea.yMax - state.Radius);
+            float distance = goalY - state.Position.y;
             if (minX > 0f || maxX < 0f || distance <= 0f)
                 return null;
 
@@ -49,7 +77,7 @@ namespace Traffic
 
             int rows = Mathf.Max(1, Mathf.FloorToInt(distance / rowSpacing));
             float rowLength = distance / rows;
-            var goal = new Vector2(0f, state.OriginalLane.yMax);
+            var goal = new Vector2(0f, goalY);
             var best = new Node[rows + 1, columns.Count];
             var open = new List<Node>
             {
@@ -117,6 +145,9 @@ namespace Traffic
             if (!FitsLane(area, from.x, state.Radius) || !FitsLane(area, to.x, state.Radius))
                 return false;
 
+            if (!IsObserved(state, from, to, state.Radius))
+                return false;
+
             Vector2 change = to - from;
             foreach (TrafficBlock block in state.Blocks)
             {
@@ -134,6 +165,15 @@ namespace Traffic
             }
 
             return true;
+        }
+
+        public static bool IsObserved(TrafficNavigation state, Vector2 from, Vector2 to, float padding)
+        {
+            Rect observed = state.ObservedArea;
+            return Mathf.Min(from.x, to.x) >= observed.xMin + state.Radius &&
+                Mathf.Max(from.x, to.x) <= observed.xMax - state.Radius &&
+                Mathf.Min(from.y, to.y) >= observed.yMin + padding &&
+                Mathf.Max(from.y, to.y) <= observed.yMax - padding;
         }
 
         private static bool Clip(float start, float delta, float min, float max,

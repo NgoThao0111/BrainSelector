@@ -346,11 +346,11 @@ Với đường trống, có thể dùng tuyến thẳng theo tâm làn làm tuy
 
 Tạo mỗi lớp `[Serializable]` kế thừa `Brain<BrainContext, TrafficCommand>` và đăng ký với ID tương ứng. Thêm `WorldQuery<T>` cho dữ liệu brain cần và đọc qua `context.Read(...)` trong `Evaluate`. Giữ selector làm nhiệm vụ chọn cấp của xe. Trong brain cấp cao, gọi chính sách của cấp thấp hơn trực tiếp trên bản sao trạng thái để dự đoán. Ví dụ L1 dùng lại `TrafficPathPlanner` và `TrafficPathFollower` của L0 với vật cản, kế hoạch theo xe và tốc độ của trạng thái mô phỏng. Framework chặn việc gọi lại `StepSnapshot` trên cùng scope khi scope đang chạy. Có thể tách mỗi brain thành phần dự đoán, thuật toán hành vi và bộ đánh giá phương án.
 
-Khi chuyển sang nhiều xe, phần điều phối thu thập một bộ trạng thái dùng chung ở đầu tick. Snapshot đưa vào `StepSnapshot` cho từng xe có thể giữ cùng bộ trạng thái bất biến đó và kèm ID xe đang ra quyết định. Áp dụng lệnh sau khi đã tính xong cho mọi xe.
+Mỗi xe tự chụp snapshot cục bộ và gọi `StepSnapshot` trên runtime riêng. Mốc 2 và 3 mô tả phiên bản cảm biến cục bộ hiện tại.
 
 ## Mã triển khai phần 7
 
-Áp dụng các đoạn C# sau lên các lớp đang có trong project. Mẫu dành cho một đoạn phẳng, hai box liền mép, song song và có hai đầu thẳng hàng. Grid có một hàng ở mặt cuối làn. A* tìm đến tâm làn gốc tại hàng đó, nên toàn bộ đoạn nhập lại được kiểm tra trước khi xe đi. Bán kính `bodyRadius` phải bao trọn hình chiếu thân xe quanh pivot ở mọi góc quay. Kiểm tra dùng hình chữ nhật bao ngoài của collider khi chiếu lên mặt đường, nên có thể từ chối các lối sát mép mà xe thật vừa đủ lọt. Xe dùng chuyển động kinematic với góc đổi hướng rời rạc tại waypoint. Các đoạn mã dưới đây triển khai mốc 1B, còn các mốc 2–7 có hướng dẫn riêng phía dưới.
+Các đoạn C# bên dưới minh họa mốc 1B ban đầu. Code hiện tại đã dùng cảm biến cục bộ theo mốc 2 và 3. Mẫu dành cho một đoạn phẳng, hai box liền mép, song song và có hai đầu thẳng hàng. Grid có một hàng ở mặt cuối làn. A* tìm đến tâm làn gốc tại hàng đó, nên toàn bộ đoạn nhập lại được kiểm tra trước khi xe đi. Bán kính `bodyRadius` phải bao trọn hình chiếu thân xe quanh pivot ở mọi góc quay. Kiểm tra dùng hình chữ nhật bao ngoài của collider khi chiếu lên mặt đường, nên có thể từ chối các lối sát mép mà xe thật vừa đủ lọt. Xe dùng chuyển động kinematic với góc đổi hướng rời rạc tại waypoint. Các đoạn mã dưới đây triển khai mốc 1B, còn các mốc 2–7 có hướng dẫn riêng phía dưới.
 
 ### 7A. Mở rộng hình học và snapshot
 
@@ -893,31 +893,21 @@ Trong scene `2-way street` hiện tại, hai BoxCollider làn có `Size X = 1` v
 
 Trong Inspector, bỏ chọn **Constrain Proportions** nếu cần, rồi đặt **Scale X = 3** cho cả `LaneA` và `LaneB`. Giữ nguyên Scale Y và Z. Đặt **Local Position X** của `LaneA` thành `1.5` và của `LaneB` thành `-1.5` để hai box vẫn liền mép. Với `Agent` chạy chiều A, đặt **Position X = 1.5** để pivot ở tâm làn. Có thể giữ `Body Radius = 1.25`. Để thử hai chiều sau khi xe A chạy được, xoay `LaneB` **Y = 180°** vì hai box hiện cùng hướng +Z, rồi bật **Is Trigger** cho cả hai box logic.
 
-## Mốc 2. Điều phối nhiều xe và quyền dùng hành lang
+## Mốc 2. Cảm biến và nhường đường cục bộ
 
-Tạo component `TrafficSimulation` làm nơi duy nhất điều phối `FixedUpdate`. Xe đăng ký với component này và cung cấp phương thức chụp trạng thái, chọn lệnh và áp dụng lệnh. Chuyển nội dung `LevelKVehicle.FixedUpdate` thành các phương thức đó để mỗi xe chỉ được điều khiển một lần trong tick. Khởi tạo các tham chiếu trước khi đăng ký, hủy đăng ký khi disable, và xử lý xe tới cửa ra sau khi đã lập danh sách trạng thái tick. Đổi snapshot theo xe thành một bộ trạng thái world bất biến cộng với ID xe đang ra quyết định. Giữ route, waypoint và mẫu level riêng cho từng xe.
+Mỗi `LevelKVehicle` giữ `BrainRuntime` và `FixedUpdate` riêng. Xe quét khu vực gần mình, chụp snapshot, gọi `StepSnapshot`, rồi áp dụng lệnh. `Road2Way` cung cấp hình học làn và cửa ra. Xe ước lượng vận tốc của xe khác bằng hai lần quan sát liên tiếp.
 
-```text
-TrafficSimulation.FixedUpdate:
-    chụp trạng thái tất cả xe và vật cản trước khi áp dụng bất kỳ lệnh nào
-    lập snapshot theo từng xe từ cùng bộ dữ liệu đã chụp
-    gọi StepSnapshot và lưu lệnh dự kiến cho từng xe
-    kiểm tra lại từng lệnh với quyền dùng hành lang và các lệnh cùng tick
-    áp dụng tất cả lệnh đã được duyệt
-    xử lý xe đã ở mặt cuối làn gốc
-```
+L0 tìm tuyến trong vùng đã quan sát. Nếu phải lấn, nó kiểm tra tuyến về làn gốc, tầm ngang phủ cả hai làn và khoảng dọc mà xe khác có thể đi tới trong thời gian lấn. Xe định lấn phải chờ nếu tầm quan sát thiếu hoặc đường dự kiến xung đột với xe khác. Quyết định cục bộ có thể khiến các xe chờ nhau khi cả hai làn bị chặn.
 
-Luồng này đảm bảo một xe ra quyết định dựa trên cùng thời điểm với xe khác. Bộ kiểm tra cuối dùng khoảng cách tối thiểu theo thân xe, quãng phanh và thời gian chiếm vùng xung đột. Khi xe xin lấn, giữ một quyền sử dụng gồm ID chủ xe, khoảng dọc theo đường và khoảng thời gian dự kiến. Ưu tiên xe đang ở trong vùng lấn, sau đó dùng thứ tự yêu cầu và ID ổn định. Giữ quyền đến khi thân xe đã trở về làn gốc. Xe bị từ chối giữ làn và giảm tốc trước vùng xung đột. Nếu tình huống đổi khi đang lấn, thử một đường nhập lại ngắn hơn hoặc giảm tốc theo khoảng trống đã kiểm tra. Phiên bản nhiều xe cần cập nhật cả kế hoạch theo kết quả duyệt, chẳng hạn giữ waypoint cũ khi lệnh tiến bị thay bằng lệnh đứng.
+**Trong Unity Editor.** Prefab Agent có `Sensor Ahead` 45 m, `Sensor Behind` 25 m và `Sensor Side` 6 m mỗi bên. Chỉnh thêm `Sensor Half Height` và đặt `Vehicle Speed Limit` ít nhất bằng tốc độ cao nhất của các xe trong scene. Thử xe A gặp vật cản khi xe B ngược chiều còn gần. A phải chờ trước khi lấn và đánh giá lại khi B đã đi qua. Thu hẹp tầm ngang để kiểm tra ca thiếu thông tin.
 
-**Trong Unity Editor.** Tạo GameObject `TrafficSimulation`, thêm component mới và gán `Road2Way`, `BrainRuntime`, mask xe, mask vật cản. Gán component điều phối vào prefab xe. Giữ một `BrainRuntime` cho toàn bộ scene thử. Đặt hai xe cùng chiều cách nhau đủ xa và một xe ngược chiều. Kiểm tra cả hai xe có snapshot cùng số tick, xe sau giữ khoảng cách, và hai yêu cầu lấn vào cùng đoạn đường chỉ có một yêu cầu được duyệt. Tạo thêm ca xe bị tắt giữa tick hoặc tới cuối làn để kiểm tra dọn đăng ký và quyền giữ hành lang.
+## Mốc 3. Dự đoán và chọn phản ứng từ quan sát cục bộ
 
-## Mốc 3. Dự đoán quỹ đạo và chọn phản ứng
+L1 đọc `traffic.neighbors`, chọn tối đa ba xe gần nhất và dựng trạng thái L0 giả định từ hướng, vận tốc ước lượng và vật cản tĩnh mà xe mình quan sát được. Mỗi rollout gọi `TrafficBrainL0.Decide` trên dữ liệu giả định. Snapshot chỉ chứa dữ liệu cảm biến của xe đang ra quyết định.
 
-Tạo `TrafficPredictor` nhận dữ liệu world, cấp chính sách giả định, số bước và khoảng thời gian mỗi bước. Giữ hàm chính sách tách khỏi `BrainContext` để `Evaluate` chỉ đọc snapshot rồi gọi chính sách. Mô phỏng bằng cách chọn hành động cho từng xe từ cùng trạng thái bản sao, sau đó mới cập nhật tất cả trạng thái. Với cấp trên L0, dự đoán xe khác bằng đúng cấp `k - 1`. Kết thúc chuỗi tại `TrafficBrainL0.Decide` với tốc độ, grid và route của xe giả lập. Dùng khoảng thời gian và số xe giới hạn để tránh số lần mô phỏng tăng quá nhanh. Dùng cùng quy tắc giới hạn tốc độ, tăng giảm tốc và dịch ngang giữa mô phỏng với bộ thực thi.
+L1 so sánh phương án bám tuyến, đi chậm và điều chỉnh hướng bằng Boids. Khi không còn phương án khả thi, xe chờ. Các cấp sau có thể tách phần rollout và chấm điểm thành các lớp dùng chung.
 
-Tạo `TrafficDecisionModel` nhận phương án như giữ làn, giảm tốc, dừng và dịch ngang. Mô phỏng xe mình theo từng phương án. Loại phương án nếu hình bao đụng xe, vật cản, mép đường hoặc vi phạm quyền dùng hành lang. Chấm phương án còn lại theo tiến độ dọc làn, độ mượt và chi phí về làn hoặc luật tùy cấp. Dùng thứ tự cố định khi bằng điểm. Khi hết phương án, chọn lệnh phanh trong quãng đã xác minh. Giữ thêm lớp kiểm tra chung ở cuối tick để xét xung đột giữa các lệnh thật.
-
-**Trong Unity Editor.** Trên `TrafficSimulation` hoặc component cấu hình riêng, expose bước dự đoán, số bước, số xe xét tối đa và khoảng cách an toàn. Có thể thử bước `0.2` giây với `10` bước và tối đa `3` xe gần nhất. Tăng tầm khi phép vượt hoặc né cần dài hơn và dừng chờ nếu tầm dự đoán không đủ kiểm tra toàn hành lang. Thêm Gizmos để vẽ quỹ đạo dự đoán và lệnh được chọn. Chạy lại cùng setup hai lần để kiểm tra cùng snapshot và tham số cho cùng kết quả. Dùng Profiler đo thời gian tính theo tick trước khi tăng số xe.
+**Trong Unity Editor.** Chọn selector `L1` trong runtime của xe muốn thử. Chỉnh `Prediction Steps`, `Neighbor Radius` và `Clearance` ở brain. Collider của xe khác phải nằm trong `Vehicle Mask`. Thử xe trước dừng, xe ngược chiều đi qua và xe nằm ngoài vùng cảm biến.
 
 ## Mốc 4. L1 với Predictive Boids
 
@@ -929,24 +919,24 @@ Tạo `TrafficBrainL1 : Brain<BrainContext, TrafficCommand>` với `[Serializabl
 
 Tạo `TrafficBrainL2` theo cùng kiểu của L1. L2 dự đoán xe xung quanh theo L1. Tính lực tiến dọc đường, lực đẩy khỏi vùng xung đột với xe, lực đẩy gần mép và lực kéo về tâm làn gốc. Dùng tổng lực để tạo vận tốc đề xuất trong giới hạn tốc độ và gia tốc, rồi thêm các phương án gần đó và phương án phanh để bộ quyết định so sánh. Khi một xe được duyệt mượn làn, dùng đường về theo waypoint làm hướng tham chiếu trong pha lấn và tăng ưu tiên trở về sau khi thân xe đã qua vật cản.
 
-**Trong Unity Editor.** Thêm `TrafficBrainL2` với Brain Id `L2`, chọn Mode `L2`. Expose trọng số bốn thành phần và khoảng cách bắt đầu hiệu lực cho lực biên. Thử vật cản lệch tâm, vật cản chiếm hết làn và xe chạy gần mép. Xem Gizmos theo từng lực, kiểm tra xe giữ đủ khoảng cách rồi quay về tâm làn sau khi qua vật cản.
+**Trong Unity Editor.** Prefab Agent đã có Brain Id `L2`. Chọn Mode `L2` trong selector của xe cần thử. Expose trọng số bốn thành phần và khoảng cách bắt đầu hiệu lực cho lực biên. Thử vật cản lệch tâm, vật cản chiếm hết làn và xe chạy gần mép. Xem Gizmos theo từng lực, kiểm tra xe giữ đủ khoảng cách rồi quay về tâm làn sau khi qua vật cản.
 
 ## Mốc 6. L3 với quy tắc vượt và nhường
 
-Tạo `TrafficBrainL3`. L3 lấy dự đoán L2 rồi dùng quy tắc để sinh phương án. Một xe có thể đổi vai trò theo tick. Lưu pha theo ID xe vào trạng thái dùng chung để tránh đổi ý liên tục và để mô phỏng có thể sao chép pha hiện tại.
+Tạo `TrafficBrainL3`. L3 lấy dự đoán L2 rồi dùng quy tắc để sinh phương án. Một xe có thể đổi vai trò theo tick. Xe giữ tuyến vượt và chỉ số waypoint trong snapshot của chính mình để tiếp tục pha hiện tại qua các tick. L3 dùng bước điều khiển do chính sách L2 trả về để ước lượng vận tốc dự đoán, rồi kiểm tra thêm vận tốc quan sát và khả năng xe ngược chiều tiến tới ở giới hạn tốc độ.
 
 | Vai trò | Điều kiện và phương án |
 | --- | --- |
-| Xe vượt A | Theo B khi A đi nhanh hơn nhưng chưa đủ chỗ. Xin quyền lấn nếu tuyến vượt có vùng nhập lại, đủ thời gian và an toàn theo dự đoán. Khi đã song song, duy trì đường đã duyệt hoặc chọn đường về khả thi nếu vùng xung đột thay đổi. Khi thân A đã vượt qua B đủ khoảng cách, về làn gốc. |
+| Xe vượt A | Theo B khi A đi nhanh hơn nhưng chưa đủ chỗ. Chỉ lấn nếu tuyến vượt có vùng nhập lại, đủ thời gian và an toàn theo dự đoán cục bộ. Khi đã song song, duy trì đường đã duyệt hoặc chọn đường về khả thi nếu vùng xung đột thay đổi. Khi thân A đã vượt qua B đủ khoảng cách, về làn gốc. |
 | Xe được vượt B | Giữ hành lang, tránh tăng tốc khi A đang song song, giảm tốc nếu cần tạo khoảng trống và nếu xe phía sau vẫn giữ đủ khoảng cách. Chỉ dịch ngang khi toàn bộ thân xe còn trong làn và không tạo xung đột mới. |
 | Xe ngược chiều C | Khi đường dự kiến giao với A, giảm tốc hoặc dừng trước vùng xung đột. Có thể dịch về mép ngoài làn mình nếu đủ chỗ. A vẫn phải kiểm tra quỹ đạo của C trước khi lấn. |
 
-Tách các điều kiện trên thành ba hàm tạo phương án để kiểm thử theo vai trò. Dùng `TrafficDecisionModel` lọc và chấm các phương án, ưu tiên an toàn và hoàn thành việc nhập lại khi đã lấn. Với né vật cản tĩnh, dùng lại graph và đích nhập lại của L0. Khi vượt xe đang di chuyển, điểm dự kiến nhập lại nằm sau vị trí tương lai của B theo chiều tiến của A và phải có đủ khoảng cách cho cả hai thân xe. A* hoặc ứng viên đổi làn chỉ cung cấp tuyến hình học. Bộ dự đoán và quyền sử dụng hành lang quyết định thời điểm thực hiện.
+Tách các điều kiện trên thành ba hàm tạo phương án để kiểm thử theo vai trò. Dùng `TrafficDecisionModel` lọc và chấm các phương án, ưu tiên an toàn và hoàn thành việc nhập lại khi đã lấn. Với né vật cản tĩnh, dùng lại graph và đích nhập lại của L0. Khi vượt xe đang di chuyển, điểm dự kiến nhập lại nằm sau vị trí tương lai của B theo chiều tiến của A và phải có đủ khoảng cách cho cả hai thân xe. A* hoặc ứng viên đổi làn chỉ cung cấp tuyến hình học. Mỗi xe dùng dự đoán và tầm quan sát của mình để quyết định thời điểm thực hiện.
 
-**Trong Unity Editor.** Thêm `TrafficBrainL3`, nhập Brain Id `L3`, chọn Mode `L3`. Tạo mỗi ca với hai xe A và B cùng chiều, C ngược chiều. Khi mốc 2 đã dùng cấu hình theo xe, chỉnh tốc độ mong muốn của A cao hơn B. Lần lượt đặt C ngoài vùng xung đột, đặt C tới gần và cho C giữ tốc để kiểm tra A chờ. Vẽ pha hiện tại và vùng đã giữ bằng Gizmos. Xác nhận B và C vẫn có lệnh hợp lệ khi A đang vượt hoặc phải quay về sớm.
+**Trong Unity Editor.** Prefab Agent đã có Brain Id `L3`. Chọn Mode `L3` trong selector của xe cần thử. Tạo mỗi ca với hai xe A và B cùng chiều, C ngược chiều. Khi mốc 2 đã dùng cấu hình theo xe, chỉnh tốc độ mong muốn của A cao hơn B. Lần lượt đặt C ngoài vùng xung đột, đặt C tới gần và cho C giữ tốc để kiểm tra A chờ. Có thể vẽ tuyến vượt và vùng đã quan sát bằng Gizmos. Xác nhận B và C vẫn có lệnh hợp lệ khi A đang vượt hoặc phải quay về sớm.
 
 ## Mốc 7. Chạy hỗn hợp và nghiệm thu
 
-Giữ một `LevelKScope` có đủ `L0`, `L1`, `L2`, `L3`. Chạy từng Mode cố định trên cùng cấu hình ban đầu, rồi chọn `Random` để thử hỗn hợp. Khi cần so sánh lặp lại, thay `Random.value` bằng mẫu từ bộ sinh seed cố định của spawner và lưu mẫu trong snapshot của xe. Đăng ký brain theo cùng thứ tự giữa các lần chạy để mẫu ánh xạ cùng level. Có thể thêm `[SerializeField]` cho tốc độ mong muốn trên prefab hoặc thông số spawn rồi đưa vào snapshot, để tạo xe nhanh và chậm trong cùng scope mà vẫn dùng chung Brain Id.
+Cấu hình `LevelKScope` trên prefab xe với đủ `L0`, `L1`, `L2`, `L3`. Chạy từng Mode cố định trên cùng cấu hình ban đầu, rồi chọn `Random` để thử hỗn hợp. Khi cần so sánh lặp lại, thay `Random.value` bằng mẫu từ bộ sinh seed cố định của spawner và lưu mẫu trong snapshot của xe. Đăng ký brain theo cùng thứ tự giữa các lần chạy để mẫu ánh xạ cùng level. Có thể thêm `[SerializeField]` cho tốc độ mong muốn trên prefab hoặc thông số spawn rồi đưa vào snapshot, để tạo xe nhanh và chậm trong cùng scope mà vẫn dùng chung Brain Id.
 
 **Trong Unity Editor.** Tạo GameObject spawner với hai điểm đầu vào nằm trong hai box. Spawn xe kinematic khi vùng đầu vào đủ chỗ, truyền hướng và cấu hình mong muốn. Chạy Play Mode với vật cản giữa đoạn, ba xe trong ca vượt và nhiều xe spawn liên tiếp. Dùng **Profiler → CPU Usage** xem chi phí chụp dữ liệu, dự đoán và chọn lệnh. Ghi số lượt hoàn thành làn, thời gian xuất hiện đến khi rời lane, thời gian chờ, số lượt vượt hoặc né thành công, số lần phanh khẩn và số va chạm. Xác nhận xe biến mất tại đầu ra làn gốc trong cả ca chạy thẳng lẫn ca lấn lane. Sau khi chạy đối chứng theo từng Mode, đổi sang `Random` và xem `BrainId` trong báo cáo để xác nhận mỗi xe giữ cùng level trong một lượt chạy.

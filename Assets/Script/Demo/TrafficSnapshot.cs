@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BrainFrameWork;
 using UnityEngine;
 
@@ -26,6 +27,8 @@ namespace Traffic
         public static readonly WorldQuery<float> LevelSample = new("traffic.level-sample");
         public static readonly WorldQuery<TrafficMotion> Motion = new("traffic.motion");
         public static readonly WorldQuery<TrafficNavigation> Navigation = new("traffic.navigation");
+        public static readonly WorldQuery<IReadOnlyList<TrafficNeighborObservation>> Neighbors =
+            new("traffic.neighbors");
     }
 
     public class TrafficSnapshot : IWorldSnapshot
@@ -33,15 +36,19 @@ namespace Traffic
         private readonly float levelSample;
         private readonly TrafficMotion motion;
         private readonly TrafficNavigation navigation;
+        private readonly IReadOnlyList<TrafficNeighborObservation> neighbors;
 
         public string Id { get; }
 
-        public TrafficSnapshot(string id, float levelSample, TrafficMotion motion, TrafficNavigation navigation)
+        public TrafficSnapshot(string id, float levelSample, TrafficMotion motion,
+            TrafficNavigation navigation, List<TrafficNeighborObservation> neighbors = null)
         {
             Id = id;
             this.levelSample = levelSample;
             this.motion = motion;
             this.navigation = navigation;
+            this.neighbors = neighbors == null ? Array.Empty<TrafficNeighborObservation>() :
+                new List<TrafficNeighborObservation>(neighbors).AsReadOnly();
         }
 
         public T Read<T>(WorldQuery<T> query)
@@ -54,6 +61,9 @@ namespace Traffic
 
             if (ReferenceEquals(query, TrafficQueries.Navigation))
                 return (T)(object)navigation;
+
+            if (ReferenceEquals(query, TrafficQueries.Neighbors))
+                return (T)(object)neighbors;
 
             throw new ArgumentException($"Unknown traffic query '{query.Id}'.", nameof(query));
         }

@@ -14,7 +14,9 @@ namespace Traffic.LevelK
         [SerializeField] private LayerMask vehicleMask;
         [SerializeField, Min(0.1f)] private float bodyRadius = 1.25f;
         [SerializeField, Min(0.1f)] private float vehicleSpeedLimit = 6f;
-        [SerializeField, Min(0.1f)] private float sensorPadding = 15f;
+        [SerializeField, Min(0.1f)] private float sensorAhead = 45f;
+        [SerializeField, Min(0.1f)] private float sensorBehind = 25f;
+        [SerializeField, Min(0.1f)] private float sensorSide = 6f;
         [SerializeField, Min(0.1f)] private float sensorHalfHeight = 2f;
         [SerializeField, Min(0f)] private float rayHeight = 0.5f;
 
@@ -31,6 +33,8 @@ namespace Traffic.LevelK
         private long snapshotNumber;
         private TrafficRoute route;
         private int waypoint;
+        private Vector2? previousPosition;
+        private Dictionary<Object, Vector2> previousObservations = new();
 
         private void Start()
         {
@@ -82,12 +86,14 @@ namespace Traffic.LevelK
             return Rect.MinMaxRect(center.x - x, center.y - y, center.x + x, center.y + y);
         }
 
-        private List<TrafficBlock> CaptureBlocks()
+        private List<TrafficBlock> CaptureBlocks(Rect observedArea,
+            out List<TrafficNeighborObservation> neighbors)
         {
-            Vector3 center = entry + right * wholeRoad.center.x + forward * wholeRoad.center.y;
-            var size = new Vector3(wholeRoad.width * 0.5f + sensorPadding, sensorHalfHeight,
-                wholeRoad.height * 0.5f + sensorPadding);
+            Vector3 center = entry + right * observedArea.center.x + forward * observedArea.center.y;
+            var size = new Vector3(observedArea.width * 0.5f, sensorHalfHeight,
+                observedArea.height * 0.5f);
             var blocks = new List<TrafficBlock>();
+            var observedVehicles = new Dictionary<Object, Bounds>();
             int mask = obstacleMask.value | vehicleMask.value;
             foreach (Collider hit in Physics.OverlapBox(center, size,
                 Quaternion.LookRotation(forward), mask, QueryTriggerInteraction.Ignore))
@@ -96,16 +102,62 @@ namespace Traffic.LevelK
                     continue;
 
                 bool isVehicle = (vehicleMask.value & (1 << hit.gameObject.layer)) != 0;
-                blocks.Add(new TrafficBlock(ProjectBounds(hit.bounds),
-                    isVehicle ? vehicleSpeedLimit : 0f));
+                if (!isVehicle)
+                {
+                    blocks.Add(new TrafficBlock(ProjectBounds(hit.bounds), 0f));
+                    continue;
+                }
+
+                Object key = hit.attachedRigidbody != null ? (Object)hit.attachedRigidbody : hit;
+                Bounds bounds = hit.bounds;
+                if (observedVehicles.TryGetValue(key, out Bounds combined))
+                {
+                    combined.Encapsulate(bounds);
+                    bounds = combined;
+                }
+                observedVehicles[key] = bounds;
             }
 
+            neighbors = new List<TrafficNeighborObservation>(observedVehicles.Count);
+            var currentObservations = new Dictionary<Object, Vector2>(observedVehicles.Count);
+            foreach (var observed in observedVehicles)
+            {
+                Rect area = ProjectBounds(observed.Value);
+                blocks.Add(new TrafficBlock(area, vehicleSpeedLimit));
+                Vector3 worldPosition;
+                Vector3 worldHeading;
+                if (observed.Key is Rigidbody otherBody)
+                {
+                    worldPosition = otherBody.position;
+                    worldHeading = otherBody.rotation * Vector3.forward;
+                }
+                else
+                {
+                    worldPosition = observed.Value.center;
+                    worldHeading = ((Collider)observed.Key).transform.forward;
+                }
+
+                Vector2 position = Project(worldPosition);
+                var heading = new Vector2(Vector3.Dot(worldHeading, right), Vector3.Dot(worldHeading, forward));
+                bool hasVelocity = previousObservations.TryGetValue(observed.Key, out Vector2 previous);
+                Vector2 velocity = hasVelocity ? (position - previous) / Time.fixedDeltaTime : Vector2.zero;
+                var extents = new Vector2(
+                    Mathf.Max(Mathf.Abs(area.xMin - position.x), Mathf.Abs(area.xMax - position.x)),
+                    Mathf.Max(Mathf.Abs(area.yMin - position.y), Mathf.Abs(area.yMax - position.y)));
+                neighbors.Add(new TrafficNeighborObservation(position, heading, velocity, hasVelocity, extents.magnitude));
+                currentObservations.Add(observed.Key, position);
+            }
+
+            previousObservations = currentObservations;
             return blocks;
         }
 
         private void FixedUpdate()
         {
             Vector2 position = Project(body.position);
+            Vector2 velocity = previousPosition.HasValue
+                ? (position - previousPosition.Value) / Time.fixedDeltaTime : Vector2.zero;
+            previousPosition = position;
             float remaining = Mathf.Max(0f, length - position.y);
             if (remaining <= 0.001f && TrafficPathPlanner.FitsLane(originalLane, position.x, bodyRadius))
             {
@@ -113,18 +165,21 @@ namespace Traffic.LevelK
                 return;
             }
 
+            Rect observedArea = Rect.MinMaxRect(position.x - sensorSide, position.y - sensorBehind,
+                position.x + sensorSide, position.y + sensorAhead);
             Vector3 centerline = entry + forward * position.y;
-            float stepLimit = remaining;
-            if (Physics.Raycast(centerline + Vector3.up * rayHeight, forward,
-                out RaycastHit hit, remaining, obstacleMask, QueryTriggerInteraction.Ignore))
-                stepLimit = Mathf.Max(0f, hit.distance - bodyRadius);
+            float stepLimit = Mathf.Min(remaining, Mathf.Max(0f, sensorAhead - bodyRadius));
+            if (Physics.Raycast(body.position + Vector3.up * rayHeight, forward,
+                out RaycastHit hit, Mathf.Min(remaining, sensorAhead), obstacleMask, QueryTriggerInteraction.Ignore))
+                stepLimit = Mathf.Min(stepLimit, Mathf.Max(0f, hit.distance - bodyRadius));
 
             var motion = new TrafficMotion(centerline, forward, stepLimit, Time.fixedDeltaTime);
-            var navigation = new TrafficNavigation(entry, forward, position,
-                body.rotation * Vector3.forward, originalLane, wholeRoad, bodyRadius,
-                Time.fixedDeltaTime, CaptureBlocks(), route, waypoint);
+            List<TrafficBlock> blocks = CaptureBlocks(observedArea, out var neighbors);
+            var navigation = new TrafficNavigation(entry, forward, position, body.rotation * Vector3.forward,
+                originalLane, wholeRoad, observedArea, vehicleSpeedLimit, bodyRadius,
+                Time.fixedDeltaTime, blocks, route, waypoint, velocity);
             var snapshot = new TrafficSnapshot($"vehicle-{GetEntityId()}-snapshot-{++snapshotNumber}",
-                levelSample, motion, navigation);
+                levelSample, motion, navigation, neighbors);
             var report = scope.StepSnapshot(snapshot);
             if (!report.HasResult)
                 return;

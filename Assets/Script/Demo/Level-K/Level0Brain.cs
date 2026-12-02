@@ -24,6 +24,7 @@ namespace Traffic.LevelK
             int waypoint = state.Waypoint;
             if (!RemainingRouteIsClear(state, route, waypoint))
             {
+                Debug.Log("Obstruction detected, replanning route.");
                 route = TrafficPathPlanner.Plan(state, rowSpacing, columnSpacing);
                 waypoint = 0;
             }
@@ -83,8 +84,14 @@ namespace Traffic.LevelK
                     !TrafficPathPlanner.FitsLane(state.OriginalLane, to.x, state.Radius);
                 if (borrows)
                 {
+                    if (state.ObservedArea.xMin > state.Road.xMin ||
+                        state.ObservedArea.xMax < state.Road.xMax)
+                        return false;
+
                     elapsed += Mathf.Ceil(Vector2.Distance(from, to) / step) * state.DeltaTime;
-                    if (!TrafficPathPlanner.IsClear(state, state.Road, from, to, elapsed, true))
+                    float reach = state.Radius + state.VehicleSpeedLimit * elapsed;
+                    if (!TrafficPathPlanner.IsObserved(state, from, to, reach) ||
+                        !TrafficPathPlanner.IsClear(state, state.Road, from, to, elapsed, true))
                         return false;
                 }
                 else if (i == waypoint)

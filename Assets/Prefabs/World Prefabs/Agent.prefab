@@ -108,6 +108,9 @@ MonoBehaviour:
         scopeId: levelk
         brains:
         - rid: 7929608638979637315
+        - rid: 7929608638979637316
+        - rid: 7929608638979637318
+        - rid: 7929608638979637317
         selector:
           rid: 7929608638979637314
     - rid: 7929608638979637314
@@ -121,6 +124,41 @@ MonoBehaviour:
         speed: 5
         rowSpacing: 2
         columnSpacing: 0.5
+    - rid: 7929608638979637316
+      type: {class: TrafficBrainL1, ns: Traffic.LevelK, asm: Assembly-CSharp}
+      data:
+        brainId: L1
+        speed: 5
+        assumedL0Speed: 5
+        rowSpacing: 2
+        columnSpacing: 0.5
+        neighborRadius: 10
+        predictionSteps: 6
+        separation: 1.5
+        alignment: 0.5
+        cohesion: 0.2
+        clearance: 0.25
+    - rid: 7929608638979637317
+      type: {class: TrafficBrainL3, ns: Traffic.LevelK, asm: Assembly-CSharp}
+      data:
+        brainId: L3
+        speed: 6
+        clearance: 0.25
+        followingTime: 0.8
+        overtakeRange: 18
+        laneChangeDistance: 7
+    - rid: 7929608638979637318
+      type: {class: TrafficBrainL2, ns: Traffic.LevelK, asm: Assembly-CSharp}
+      data:
+        brainId: L2
+        speed: 5
+        acceleration: 2
+        driveWeight: 1
+        vehicleWeight: 3
+        boundaryWeight: 2
+        laneWeight: 1
+        boundaryRange: 1
+        clearance: 0.25
 --- !u!114 &5723996241512477640
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -143,7 +181,9 @@ MonoBehaviour:
     m_Bits: 128
   bodyRadius: 1.25
   vehicleSpeedLimit: 6
-  sensorPadding: 15
+  sensorAhead: 45
+  sensorBehind: 25
+  sensorSide: 6
   sensorHalfHeight: 2
   rayHeight: 0.5
 --- !u!1 &4850524554337309747
