@@ -559,24 +559,12 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3833575373950727725, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5723996241512477640, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
       propertyPath: road
       value: 
       objectReference: {fileID: 4484067964506513679}
-    - target: {fileID: 5723996241512477640, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
-      propertyPath: direction
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5723996241512477640, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
-      propertyPath: bodyRadius
-      value: 0.75
-      objectReference: {fileID: 0}
-    - target: {fileID: 5780248915558705020, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
-      propertyPath: managedReferences[7929608638979637315].speed
-      value: 5
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -834,9 +822,25 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1344642313798375593, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
+      propertyPath: m_Size.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1344642313798375593, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
+      propertyPath: m_Size.z
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1344642313798375593, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
+      propertyPath: m_Center.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1344642313798375593, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
+      propertyPath: m_Center.z
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3833575373950727725, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
       propertyPath: m_Name
-      value: Agent (1)
+      value: AgentAF
       objectReference: {fileID: 0}
     - target: {fileID: 3833575373950727725, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
       propertyPath: m_IsActive
@@ -847,16 +851,28 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 4484067964506513679}
     - target: {fileID: 5723996241512477640, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
+      propertyPath: direction
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5723996241512477640, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
       propertyPath: bodyRadius
-      value: 0.75
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5723996241512477640, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
+      propertyPath: sensorHalfLength
+      value: 10
       objectReference: {fileID: 0}
     - target: {fileID: 5723996241512477640, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
       propertyPath: vehicleSpeedLimit
-      value: 6
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 5780248915558705020, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
+      propertyPath: managedReferences[7929608638979637315].debug
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5780248915558705020, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
       propertyPath: managedReferences[7929608638979637315].speed
-      value: 5
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1388,19 +1404,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3833575373950727725, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
       propertyPath: m_Name
-      value: Agent
+      value: AgentA
       objectReference: {fileID: 0}
     - target: {fileID: 5723996241512477640, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
       propertyPath: road
       value: 
       objectReference: {fileID: 4484067964506513679}
     - target: {fileID: 5723996241512477640, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
-      propertyPath: bodyRadius
-      value: 0.75
+      propertyPath: direction
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5780248915558705020, guid: 9be5bf251ee8db347b6d39e17fc89db5, type: 3}
-      propertyPath: managedReferences[7929608638979637315].speed
-      value: 2
+      propertyPath: managedReferences[7929608638979637315].debug
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

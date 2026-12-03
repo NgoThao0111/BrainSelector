@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using BrainFrameWork;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Traffic.LevelK
 {
@@ -14,7 +15,8 @@ namespace Traffic.LevelK
         [SerializeField] private LayerMask vehicleMask;
         [SerializeField, Min(0.1f)] private float bodyRadius = 1.25f;
         [SerializeField, Min(0.1f)] private float vehicleSpeedLimit = 6f;
-        [SerializeField, Min(0.1f)] private float sensorPadding = 15f;
+        [FormerlySerializedAs("sensorPadding")]
+        [SerializeField, Min(0.1f)] private float sensorHalfLength = 15f;
         [SerializeField, Min(0.1f)] private float sensorHalfHeight = 2f;
         [SerializeField, Min(0f)] private float rayHeight = 0.5f;
 
@@ -82,11 +84,10 @@ namespace Traffic.LevelK
             return Rect.MinMaxRect(center.x - x, center.y - y, center.x + x, center.y + y);
         }
 
-        private List<TrafficBlock> CaptureBlocks()
+        private List<TrafficBlock> CaptureBlocks(float progress)
         {
-            Vector3 center = entry + right * wholeRoad.center.x + forward * wholeRoad.center.y;
-            var size = new Vector3(wholeRoad.width * 0.5f + sensorPadding, sensorHalfHeight,
-                wholeRoad.height * 0.5f + sensorPadding);
+            Vector3 center = entry + right * wholeRoad.center.x + forward * progress;
+            var size = new Vector3(wholeRoad.width * 0.5f, sensorHalfHeight, sensorHalfLength);
             var blocks = new List<TrafficBlock>();
             int mask = obstacleMask.value | vehicleMask.value;
             foreach (Collider hit in Physics.OverlapBox(center, size,
@@ -122,7 +123,7 @@ namespace Traffic.LevelK
             var motion = new TrafficMotion(centerline, forward, stepLimit, Time.fixedDeltaTime);
             var navigation = new TrafficNavigation(entry, forward, position,
                 body.rotation * Vector3.forward, originalLane, wholeRoad, bodyRadius,
-                Time.fixedDeltaTime, CaptureBlocks(), route, waypoint);
+                Time.fixedDeltaTime, CaptureBlocks(position.y), route, waypoint);
             var snapshot = new TrafficSnapshot($"vehicle-{GetEntityId()}-snapshot-{++snapshotNumber}",
                 levelSample, motion, navigation);
             var report = scope.StepSnapshot(snapshot);
