@@ -6,8 +6,11 @@ namespace TwoWayTraffic
     [RequireComponent(typeof(Rigidbody), typeof(BrainRuntime))]
     public sealed class TrafficVehicle : MonoBehaviour
     {
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+
         [SerializeField] private Transform destination;
         [SerializeField] private TrafficSensor sensor = new();
+        [SerializeField] private bool predictVehiclePositions;
         [SerializeField] private string scopeId = "two-way-traffic";
         [SerializeField, Min(0f)] private float maxSpeed = 6f;
         // Nửa đường chéo của đáy collider 1 × 2 trên mặt phẳng XZ.
@@ -16,7 +19,16 @@ namespace TwoWayTraffic
         [SerializeField, Min(0f)] private float turnSpeed = 360f;
         [SerializeField] private bool debug = false;
 
+        [Header("Brain Colors")]
+        [SerializeField] private Color aStarColor = new(0.2f, 0.5f, 1f);
+        [SerializeField] private Color boidColor = new(0.2f, 0.85f, 0.35f);
+        [SerializeField] private Color sfmColor = new(1f, 0.5f, 0.1f);
+        [SerializeField] private Color ruleBasedColor = new(0.75f, 0.3f, 0.95f);
+
         private Rigidbody body;
+        private MeshRenderer vehicleRenderer;
+        private MaterialPropertyBlock bodyMaterialProperties;
+        private string displayedBrainId;
         private BrainScope<BrainContext, Vector3> scope;
         private TrafficMode? spawnedMode;
         private long step;
@@ -35,6 +47,11 @@ namespace TwoWayTraffic
         private void Awake()
         {
             body = GetComponent<Rigidbody>();
+            if (transform.childCount > 0)
+                vehicleRenderer = transform.GetChild(0).GetComponent<MeshRenderer>();
+            if (vehicleRenderer && vehicleRenderer.sharedMaterial &&
+                vehicleRenderer.sharedMaterial.HasProperty(BaseColorId))
+                bodyMaterialProperties = new MaterialPropertyBlock();
             // Giữ xe không nghiêng, vẫn cho phép quay quanh trục X, Y.
             body.constraints |= RigidbodyConstraints.FreezeRotationZ;
         }
@@ -71,17 +88,53 @@ namespace TwoWayTraffic
             if (forward == Vector3.zero)
                 forward = (goal - position).normalized;
 
+            var contacts = sensor.Scan(body, forward);
+            if (predictVehiclePositions)
+            {
+                for (int i = 0; i < contacts.Count; i++)
+                {
+                    var contact = contacts[i];
+                    if (!contact.IsVehicle)
+                        continue;
+
+                    Vector3 nextPosition = contact.Position + contact.Velocity * Time.fixedDeltaTime;
+                    contacts[i] = new TrafficContact(nextPosition, contact.Velocity, contact.Radius, contact.IsVehicle);
+                }
+            }
+
             var snapshot = new TrafficSnapshot($"{GetEntityId()}:{++step}", position, forward,
                 TrafficSnapshot.Flat(body.linearVelocity), goal, vehicleRadius, maxSpeed,
-                sensor.Scan(body, forward));
+                contacts);
 
             // Giới hạn bước dịch chuyển gần đích và giữ nguyên vận tốc Y của Rigidbody.
             float speedLimit = Mathf.Min(maxSpeed, distance / Time.fixedDeltaTime);
             var report = scope.StepSnapshot(snapshot);
+            UpdateBrainColor(report.BrainId);
             Vector3 velocity = report.HasResult ? report.Result : Vector3.zero;
             ApplyVelocity(Vector3.ClampMagnitude(velocity, speedLimit));
             if (debug)
                 Debug.Log($"Sau ApplyVelocity: {body.linearVelocity}, yêu cầu: {velocity}");
+        }
+
+        private void UpdateBrainColor(string brainId)
+        {
+            if (bodyMaterialProperties == null || displayedBrainId == brainId)
+                return;
+
+            Color color;
+            switch (brainId)
+            {
+                case nameof(TrafficMode.AStar): color = aStarColor; break;
+                case nameof(TrafficMode.Boid): color = boidColor; break;
+                case nameof(TrafficMode.Sfm): color = sfmColor; break;
+                case nameof(TrafficMode.RuleBased): color = ruleBasedColor; break;
+                default: return;
+            }
+
+            vehicleRenderer.GetPropertyBlock(bodyMaterialProperties, 0);
+            bodyMaterialProperties.SetColor(BaseColorId, color);
+            vehicleRenderer.SetPropertyBlock(bodyMaterialProperties, 0);
+            displayedBrainId = brainId;
         }
 
         private void ApplyVelocity(Vector3 velocity)

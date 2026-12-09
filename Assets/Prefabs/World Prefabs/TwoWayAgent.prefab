@@ -187,12 +187,17 @@ MonoBehaviour:
     forwardRange: 8
     fanAngle: 120
     surroundRange: 2
+  predictVehiclePositions: 1
   scopeId: two-way-traffic
   maxSpeed: 6
   vehicleRadius: 1.1181
   arrivalDistance: 0.8
   turnSpeed: 360
   debug: 0
+  aStarColor: {r: 0.8627452, g: 0.07843138, b: 0.2352941, a: 1}
+  boidColor: {r: 1, g: 0.5490196, b: 0, a: 1}
+  sfmColor: {r: 1, g: 0.9333334, b: 0.5490196, a: 1}
+  ruleBasedColor: {r: 0.1333333, g: 0.5450981, b: 0.1333333, a: 1}
 --- !u!1 &4725455063520315729
 GameObject:
   m_ObjectHideFlags: 0
