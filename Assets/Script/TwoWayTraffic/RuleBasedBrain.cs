@@ -7,6 +7,8 @@ namespace TwoWayTraffic
     [Serializable]
     public sealed class RuleBasedBrain : Brain<BrainContext, Vector3>
     {
+        [SerializeField, Min(0.01f)] private float acceleration = 10000f;
+
         public override Vector3 Evaluate(BrainContext context)
         {
             Vector3 position = context.Read(TrafficSnapshot.Position);
@@ -39,6 +41,17 @@ namespace TwoWayTraffic
             // Gặp xe ngược chiều thì giảm tốc và né phải nếu vùng bên phải trống.
             if (oncoming)
                 return rightBlocked ? Vector3.zero : (heading + right).normalized * (speed * 0.4f);
+
+            // Đường phía trước trống: tăng tốc dần từ vận tốc hiện tại đến tốc độ tối đa.
+            if (float.IsPositiveInfinity(aheadGap))
+            {
+                Vector3 velocity = context.Read(TrafficSnapshot.Velocity);
+                float currentSpeed = Mathf.Max(0f, Vector3.Dot(velocity, heading));
+                float nextSpeed = Mathf.MoveTowards(currentSpeed, speed, acceleration * Time.fixedDeltaTime);
+                Debug.Log($"Current speed: {currentSpeed} Target speed: {speed}");
+                //return heading * nextSpeed;
+                return heading * speed;
+            }
 
             // Giữ khoảng cách với xe trước hoặc vật cản nằm trên hướng tới đích.
             return heading * Mathf.Min(speed, Mathf.Max(0f, (aheadGap - 0.5f) / 1.2f));

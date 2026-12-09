@@ -51,8 +51,10 @@ namespace TwoWayTraffic
             if (debug)
                 Debug.Log($"Trước Step: {body.linearVelocity}");
             Vector3 position = TrafficSnapshot.Flat(body.position);
-            Vector3 goal = TrafficSnapshot.Flat(destination.position);
-            float distance = Vector3.Distance(position, goal);
+            // Mỗi brain hướng tới vạch Z tại vị trí X hiện tại của xe.
+            Vector3 goal = new Vector3(position.x, 0f, destination.position.z);
+            // Xe đến đích khi tới vạch Z, bất kể vị trí X của xe.
+            float distance = Mathf.Abs(goal.z - position.z);
             if (distance <= arrivalDistance)
             {
                 Destroy(gameObject);
