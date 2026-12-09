@@ -7,8 +7,6 @@ namespace TwoWayTraffic
     [Serializable]
     public sealed class RuleBasedBrain : Brain<BrainContext, Vector3>
     {
-        [SerializeField, Min(0.01f)] private float acceleration = 10000f;
-
         public override Vector3 Evaluate(BrainContext context)
         {
             Vector3 position = context.Read(TrafficSnapshot.Position);
@@ -18,9 +16,13 @@ namespace TwoWayTraffic
             float radius = context.Read(TrafficSnapshot.Radius);
             float aheadGap = float.PositiveInfinity;
             bool oncoming = false, rightBlocked = false;
+            var contacts = context.Read(TrafficSnapshot.Contacts);
+            int frontVehicle = -1;
+            float nearestAhead = float.PositiveInfinity;
 
-            foreach (var contact in context.Read(TrafficSnapshot.Contacts))
+            for (int i = 0; i < contacts.Count; i++)
             {
+                var contact = contacts[i];
                 Vector3 offset = contact.Position - position;
                 float ahead = Vector3.Dot(offset, heading);
                 float lateral = Vector3.Dot(offset, right);
@@ -35,21 +37,54 @@ namespace TwoWayTraffic
                 if (contact.IsVehicle && Vector3.Dot(contact.Velocity, heading) < -0.5f)
                     oncoming |= ahead - clearance < 7f;
                 else
+                {
                     aheadGap = Mathf.Min(aheadGap, ahead - clearance);
+                    // if (ahead < nearestAhead)
+                    // {
+                    //     nearestAhead = ahead;
+                    //     frontVehicle = contact.IsVehicle ? i : -1;
+                    // }
+                }
             }
 
             // Gặp xe ngược chiều thì giảm tốc và né phải nếu vùng bên phải trống.
             if (oncoming)
                 return rightBlocked ? Vector3.zero : (heading + right).normalized * (speed * 0.4f);
 
-            // Đường phía trước trống: tăng tốc dần từ vận tốc hiện tại đến tốc độ tối đa.
+            // // Chỉ vượt xe phía trước khi xe đó chậm hơn và đã ở gần.
+            // if (frontVehicle >= 0 && aheadGap < 2f * radius &&
+            //     Vector3.Dot(contacts[frontVehicle].Velocity, heading) < speed - 0.5f)
+            // {
+            //     var front = contacts[frontVehicle];
+            //     float sideOffset = radius + front.Radius + 0.25f;
+            //     bool leftFree = true;
+            //     bool rightFree = true;
+
+            //     for (int i = 0; i < contacts.Count; i++)
+            //     {
+            //         if (i == frontVehicle) continue;
+            //         var contact = contacts[i];
+            //         Vector3 offset = contact.Position - position;
+            //         float ahead = Vector3.Dot(offset, heading);
+            //         float lateral = Vector3.Dot(offset, right);
+            //         float clearance = radius + contact.Radius + 0.25f;
+
+            //         // Kiểm tra cả phía sau và phía trước xe định vượt.
+            //         if (ahead < -clearance || ahead > nearestAhead + clearance + 2f * radius)
+            //             continue;
+
+            //         if (Mathf.Abs(lateral + sideOffset) < clearance) leftFree = false;
+            //         if (Mathf.Abs(lateral - sideOffset) < clearance) rightFree = false;
+            //     }
+
+            //     // Ưu tiên vượt trái; nếu không đủ chỗ thì thử bên phải.
+            //     if (leftFree) return (heading - right).normalized * (speed * 0.6f);
+            //     if (rightFree) return (heading + right).normalized * (speed * 0.6f);
+            // }
+
+            // Đường phía trước trống: đi ở tốc độ tối đa.
             if (float.IsPositiveInfinity(aheadGap))
             {
-                Vector3 velocity = context.Read(TrafficSnapshot.Velocity);
-                float currentSpeed = Mathf.Max(0f, Vector3.Dot(velocity, heading));
-                float nextSpeed = Mathf.MoveTowards(currentSpeed, speed, acceleration * Time.fixedDeltaTime);
-                Debug.Log($"Current speed: {currentSpeed} Target speed: {speed}");
-                //return heading * nextSpeed;
                 return heading * speed;
             }
 

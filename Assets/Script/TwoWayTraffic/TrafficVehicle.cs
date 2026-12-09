@@ -32,9 +32,15 @@ namespace TwoWayTraffic
                 scope.RegisterSelector(new TrafficSelector(mode).Select);
         }
 
-        private void Start()
+        private void Awake()
         {
             body = GetComponent<Rigidbody>();
+            // Giữ xe không nghiêng, vẫn cho phép quay quanh trục X, Y.
+            body.constraints |= RigidbodyConstraints.FreezeRotationZ;
+        }
+
+        private void Start()
+        {
             // BrainRuntime đăng ký các scope trong Awake trước khi xe lấy scope.
             scope = GetComponent<BrainRuntime>().GetScope<BrainContext, Vector3>(scopeId);
             if (spawnedMode.HasValue)
