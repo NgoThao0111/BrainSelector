@@ -1,0 +1,87 @@
+using BrainFrameWork;
+using UnityEngine;
+
+namespace TwoWayTraffic
+{
+    [RequireComponent(typeof(Rigidbody), typeof(BrainRuntime))]
+    public sealed class TrafficVehicle : MonoBehaviour
+    {
+        [SerializeField] private Transform destination;
+        [SerializeField] private TrafficSensor sensor = new();
+        [SerializeField] private string scopeId = "two-way-traffic";
+        [SerializeField, Min(0f)] private float maxSpeed = 6f;
+        // Nửa đường chéo của đáy collider 1 × 2 trên mặt phẳng XZ.
+        [SerializeField, Min(0.1f)] private float vehicleRadius = 1.1181f;
+        [SerializeField, Min(0.1f)] private float arrivalDistance = 0.8f;
+        [SerializeField, Min(0f)] private float turnSpeed = 360f;
+        [SerializeField] private bool debug = false;
+
+        private Rigidbody body;
+        private BrainScope<BrainContext, Vector3> scope;
+        private TrafficMode? spawnedMode;
+        private long step;
+
+        // Cấu hình instance sau khi tạo và trước khi Start chạy.
+        public void ConfigureSpawn(float speed, TrafficMode mode, Transform target = null)
+        {
+            maxSpeed = Mathf.Max(0f, speed);
+            if (target != null)
+                destination = target;
+            spawnedMode = mode;
+            if (scope != null)
+                scope.RegisterSelector(new TrafficSelector(mode).Select);
+        }
+
+        private void Start()
+        {
+            body = GetComponent<Rigidbody>();
+            // BrainRuntime đăng ký các scope trong Awake trước khi xe lấy scope.
+            scope = GetComponent<BrainRuntime>().GetScope<BrainContext, Vector3>(scopeId);
+            if (spawnedMode.HasValue)
+                scope.RegisterSelector(new TrafficSelector(spawnedMode.Value).Select);
+        }
+
+        private void FixedUpdate()
+        {
+            if (!destination)
+            {
+                ApplyVelocity(Vector3.zero);
+                return;
+            }
+            if (debug)
+                Debug.Log($"Trước Step: {body.linearVelocity}");
+            Vector3 position = TrafficSnapshot.Flat(body.position);
+            Vector3 goal = TrafficSnapshot.Flat(destination.position);
+            float distance = Vector3.Distance(position, goal);
+            if (distance <= arrivalDistance)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Vector3 forward = TrafficSnapshot.Flat(body.rotation * Vector3.forward).normalized;
+            if (forward == Vector3.zero)
+                forward = (goal - position).normalized;
+
+            var snapshot = new TrafficSnapshot($"{GetEntityId()}:{++step}", position, forward,
+                TrafficSnapshot.Flat(body.linearVelocity), goal, vehicleRadius, maxSpeed,
+                sensor.Scan(body, forward));
+
+            // Giới hạn bước dịch chuyển gần đích và giữ nguyên vận tốc Y của Rigidbody.
+            float speedLimit = Mathf.Min(maxSpeed, distance / Time.fixedDeltaTime);
+            var report = scope.StepSnapshot(snapshot);
+            Vector3 velocity = report.HasResult ? report.Result : Vector3.zero;
+            ApplyVelocity(Vector3.ClampMagnitude(velocity, speedLimit));
+            if (debug)
+                Debug.Log($"Sau ApplyVelocity: {body.linearVelocity}, yêu cầu: {velocity}");
+        }
+
+        private void ApplyVelocity(Vector3 velocity)
+        {
+            body.linearVelocity = new Vector3(velocity.x, body.linearVelocity.y, velocity.z);
+            if (velocity.sqrMagnitude > 0.001f)
+                body.MoveRotation(Quaternion.RotateTowards(body.rotation,
+                    Quaternion.LookRotation(velocity), turnSpeed * Time.fixedDeltaTime));
+        }
+    }
+}
