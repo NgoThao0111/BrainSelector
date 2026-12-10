@@ -187,7 +187,7 @@ MonoBehaviour:
     forwardRange: 8
     fanAngle: 120
     surroundRange: 2
-  predictVehiclePositions: 1
+  predictionMode: 0
   scopeId: two-way-traffic
   maxSpeed: 6
   vehicleRadius: 1.1181

@@ -22,7 +22,6 @@ namespace TwoWayTraffic
             Vector3 velocity = context.Read(TrafficSnapshot.Velocity);
             float radius = context.Read(TrafficSnapshot.Radius);
             Vector3 acceleration = (desired - velocity) / 0.1f;
-            if(contacts.Count > 0) Debug.Log("Found " + contacts.Count + " contacts");
             foreach (var contact in contacts)
             {
                 Vector3 offset = position - contact.Position;

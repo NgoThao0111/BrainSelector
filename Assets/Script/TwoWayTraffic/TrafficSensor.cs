@@ -13,7 +13,7 @@ namespace TwoWayTraffic
         [SerializeField, Range(0f, 360f)] private float fanAngle = 120f;
         [SerializeField, Min(0f)] private float surroundRange = 2f;
 
-        public List<TrafficContact> Scan(Rigidbody body, Vector3 forward)
+        public List<TrafficContact> Scan(Rigidbody body, Vector3 forward, bool resolveVehicles = false)
         {
             var contacts = new List<TrafficContact>();
             var vehicleIndices = new Dictionary<Rigidbody, int>();
@@ -41,21 +41,22 @@ namespace TwoWayTraffic
 
                 bool isVehicle = (vehicleLayers.value & (1 << hit.gameObject.layer)) != 0;
                 Vector3 velocity = other ? TrafficSnapshot.Flat(other.linearVelocity) : Vector3.zero;
-                var contact = new TrafficContact(TrafficSnapshot.Flat(bounds.center), velocity, radius, isVehicle);
+                Vector3 position = TrafficSnapshot.Flat(bounds.center);
 
                 // Các collider gắn chung Rigidbody của xe được gộp để Boid chỉ tính xe đó một lần.
                 if (isVehicle && other && vehicleIndices.TryGetValue(other, out int index))
                 {
                     var previous = contacts[index];
                     float combinedRadius = Mathf.Max(previous.Radius,
-                        Vector3.Distance(previous.Position, contact.Position) + contact.Radius);
-                    contacts[index] = new TrafficContact(previous.Position, velocity, combinedRadius, true);
+                        Vector3.Distance(previous.Position, position) + radius);
+                    contacts[index] = new TrafficContact(previous.Position, velocity, combinedRadius, true, previous.Vehicle);
                     continue;
                 }
 
                 if (isVehicle && other)
                     vehicleIndices.Add(other, contacts.Count);
-                contacts.Add(contact);
+                var vehicle = resolveVehicles && isVehicle && other ? other.GetComponent<TrafficVehicle>() : null;
+                contacts.Add(new TrafficContact(position, velocity, radius, isVehicle, vehicle));
             }
 
             return contacts;

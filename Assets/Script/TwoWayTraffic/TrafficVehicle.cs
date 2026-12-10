@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using BrainFrameWork;
 using UnityEngine;
 
@@ -6,11 +7,17 @@ namespace TwoWayTraffic
     [RequireComponent(typeof(Rigidbody), typeof(BrainRuntime))]
     public sealed class TrafficVehicle : MonoBehaviour
     {
+        private enum PredictionMode { None, Level0, LevelKMinus1 }
+
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly Brain<BrainContext, Vector3>[] PredictionBrains =
+        {
+            new AStarBrain(), new BoidBrain(), new SfmBrain()
+        };
 
         [SerializeField] private Transform destination;
         [SerializeField] private TrafficSensor sensor = new();
-        [SerializeField] private bool predictVehiclePositions;
+        [SerializeField] private PredictionMode predictionMode;
         [SerializeField] private string scopeId = "two-way-traffic";
         [SerializeField, Min(0f)] private float maxSpeed = 6f;
         // Nửa đường chéo của đáy collider 1 × 2 trên mặt phẳng XZ.
@@ -88,32 +95,99 @@ namespace TwoWayTraffic
             if (forward == Vector3.zero)
                 forward = (goal - position).normalized;
 
-            var contacts = sensor.Scan(body, forward);
-            if (predictVehiclePositions)
-            {
-                for (int i = 0; i < contacts.Count; i++)
-                {
-                    var contact = contacts[i];
-                    if (!contact.IsVehicle)
-                        continue;
+            var contacts = sensor.Scan(body, forward, predictionMode == PredictionMode.LevelKMinus1);
+            string snapshotId = $"{GetEntityId()}:{++step}";
+            Vector3 currentVelocity = TrafficSnapshot.Flat(body.linearVelocity);
+            TrafficSnapshot Capture() => new(snapshotId, position, forward, currentVelocity, goal,
+                vehicleRadius, maxSpeed, contacts);
 
-                    Vector3 nextPosition = contact.Position + contact.Velocity * Time.fixedDeltaTime;
-                    contacts[i] = new TrafficContact(nextPosition, contact.Velocity, contact.Radius, contact.IsVehicle);
-                }
-            }
-
-            var snapshot = new TrafficSnapshot($"{GetEntityId()}:{++step}", position, forward,
-                TrafficSnapshot.Flat(body.linearVelocity), goal, vehicleRadius, maxSpeed,
-                contacts);
+            if (predictionMode == PredictionMode.Level0)
+                PredictContacts(contacts, 0, snapshotId, null);
 
             // Giới hạn bước dịch chuyển gần đích và giữ nguyên vận tốc Y của Rigidbody.
             float speedLimit = Mathf.Min(maxSpeed, distance / Time.fixedDeltaTime);
-            var report = scope.StepSnapshot(snapshot);
+            var snapshot = Capture();
+            var report = predictionMode == PredictionMode.LevelKMinus1
+                ? scope.StepSnapshot(snapshot, createBrainSnapshot: brainId =>
+                {
+                    int level = brainId switch
+                    {
+                        nameof(TrafficMode.AStar) => 0,
+                        nameof(TrafficMode.Boid) => 1,
+                        nameof(TrafficMode.Sfm) => 2,
+                        nameof(TrafficMode.RuleBased) => 3,
+                        _ => -1
+                    };
+                    if (level < 0)
+                        return snapshot;
+
+                    PredictContacts(contacts, level, snapshotId, new());
+                    return Capture();
+                })
+                : scope.StepSnapshot(snapshot);
             UpdateBrainColor(report.BrainId);
             Vector3 velocity = report.HasResult ? report.Result : Vector3.zero;
             ApplyVelocity(Vector3.ClampMagnitude(velocity, speedLimit));
             if (debug)
                 Debug.Log($"Sau ApplyVelocity: {body.linearVelocity}, yêu cầu: {velocity}");
+        }
+
+        private static void PredictContacts(List<TrafficContact> contacts, int level, string snapshotId,
+            Dictionary<(TrafficVehicle, int), Vector3> predictions)
+        {
+            for (int i = 0; i < contacts.Count; i++)
+            {
+                var contact = contacts[i];
+                if (!contact.IsVehicle)
+                    continue;
+
+                Vector3 velocity = contact.Velocity;
+                if (level > 0 && contact.Vehicle)
+                {
+                    var key = (contact.Vehicle, level);
+                    if (!predictions.TryGetValue(key, out velocity))
+                    {
+                        velocity = contact.Vehicle.PredictVelocity(level, snapshotId, predictions);
+                        predictions.Add(key, velocity);
+                    }
+                }
+
+                Vector3 nextPosition = contact.Position + velocity * Time.fixedDeltaTime;
+                contacts[i] = new TrafficContact(nextPosition, velocity, contact.Radius, true);
+            }
+        }
+
+        private Vector3 PredictVelocity(int level, string snapshotId,
+            Dictionary<(TrafficVehicle, int), Vector3> predictions)
+        {
+            if (!destination)
+                return Vector3.zero;
+
+            Vector3 position = TrafficSnapshot.Flat(body.position);
+            Vector3 goal = new(position.x, 0f, destination.position.z);
+            float distance = Mathf.Abs(goal.z - position.z);
+            if (distance <= arrivalDistance)
+                return Vector3.zero;
+
+            Vector3 forward = TrafficSnapshot.Flat(body.rotation * Vector3.forward).normalized;
+            if (forward == Vector3.zero)
+                forward = (goal - position).normalized;
+
+            var contacts = sensor.Scan(body, forward, level > 1);
+            // Mỗi brain giả lập tiếp tục dự đoán các xe mà nó thấy ở level thấp hơn một bậc.
+            PredictContacts(contacts, level - 1, snapshotId, predictions);
+            var snapshot = new TrafficSnapshot(snapshotId, position, forward,
+                TrafficSnapshot.Flat(body.linearVelocity), goal, vehicleRadius, maxSpeed, contacts);
+            var context = new BrainContext(snapshot, snapshotId);
+            try
+            {
+                Vector3 velocity = PredictionBrains[level - 1].Evaluate(context);
+                return Vector3.ClampMagnitude(velocity, Mathf.Min(maxSpeed, distance / Time.fixedDeltaTime));
+            }
+            finally
+            {
+                context.Close();
+            }
         }
 
         private void UpdateBrainColor(string brainId)

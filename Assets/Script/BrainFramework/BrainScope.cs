@@ -80,6 +80,12 @@ namespace BrainFrameWork
         // Khi chạy, hàm sẽ tăng stepNumber, gọi selector để chọn brain, gọi brain để ra quyết định, và trả về BrainReport lưu lại thông tin của bước ra quyết định.
         public BrainReport<TResult> RunStep(TObservation selectorObservation, TObservation brainObservation, long? knowledgeVersion)
         {
+            return RunStep(selectorObservation, brainObservation, knowledgeVersion, null);
+        }
+
+        internal BrainReport<TResult> RunStep(TObservation selectorObservation, TObservation brainObservation,
+            long? knowledgeVersion, Func<string, TObservation> createBrainObservation)
+        {
             EnsureIdle();
 
             if (brainIds.Count == 0)
@@ -133,6 +139,12 @@ namespace BrainFrameWork
                 TResult result;
                 try
                 {
+                    if (createBrainObservation != null)
+                    {
+                        brainContext?.Close();
+                        brainObservation = createBrainObservation(selectedId);
+                        brainContext = (object)brainObservation as BrainContext;
+                    }
                     result = evaluate(brainObservation);
                     //Debug.Log($"[BrainScope] Step {currentStep} in scope '{Id}' evaluated brain '{selectedId}' with result: {result} using observation: {brainObservation}");
                 }
@@ -228,7 +240,8 @@ namespace BrainFrameWork
         public static BrainReport<TResult> StepSnapshot<TResult>(
             this BrainScope<BrainContext, TResult> scope,
             IWorldSnapshot snapshot,
-            long? knowledgeVersion = null)
+            long? knowledgeVersion = null,
+            Func<string, IWorldSnapshot> createBrainSnapshot = null)
         {
             if (scope == null)
                 throw new ArgumentNullException(nameof(scope));
@@ -244,7 +257,8 @@ namespace BrainFrameWork
             var selectorContext = new BrainContext(snapshot, snapshotId);
             var brainContext = new BrainContext(snapshot, snapshotId);
 
-            return scope.RunStep(selectorContext, brainContext, knowledgeVersion);
+            return scope.RunStep(selectorContext, brainContext, knowledgeVersion,
+                createBrainSnapshot == null ? null : brainId => new BrainContext(createBrainSnapshot(brainId), snapshotId));
         }
     }
 }
